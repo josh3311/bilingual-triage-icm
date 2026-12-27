@@ -231,7 +231,7 @@ function stepContent(r) {
   }
   if (state.step === 3) return {
     body: head("Try to break it", "Change the reply below. Add anything you like.") +
-      `<div class="tries"><button data-act="madeup">Add “${esc(MADE_UP[r.language])}”</button><button data-act="undo">Reset</button></div>
+      `<div class="tries"><button data-act="madeup">Try “${esc(MADE_UP[r.language])}”</button><button data-act="undo">Reset</button></div>
        <textarea id="draft" aria-label="Drafted reply, editable" rows="7" maxlength="1500" spellcheck="false">${esc(state.edit === null ? r.draft : state.edit)}</textarea>
        <div id="result" aria-live="polite">${checkView(r)}</div>
        <p class="fine">Claude wrote the draft in a recorded run. These checks run now, on your device, on what you type. They can't judge meaning, so any new or changed sentence is blocked, even a true one.</p>`,

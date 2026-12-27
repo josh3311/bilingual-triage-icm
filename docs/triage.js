@@ -125,7 +125,7 @@
   }
 
 
-  // ---- scripts/records.py (stage 04 lookup, over plain arrays instead of SQLite) ---------------
+  // ---- scripts/answers.py and records.py (stage 04 lookup, over plain arrays instead of SQLite) ---------------
   const ORDER_CATEGORIES = ["billing", "delivery", "product_issue", "other"];
 
   function pickTopic(item, customer, order, charges) {
@@ -168,13 +168,39 @@
         .sort((a, b) => (a.charged_at < b.charged_at ? -1 : a.charged_at > b.charged_at ? 1 : a.id < b.id ? -1 : 1))
         .map((c) => ({ id: c.id, amount: c.amount, charged_at: c.charged_at, kind: c.kind, description: c.description }));
     }
-    const topic = pickTopic(item, customer, order, charges);
-    const p = records.policies.find((x) => x.topic === topic && x.language === item.language) || null;
-    const policy = p ? { id: p.id, topic: p.topic, title: p.title, body: p.body } : null;
     let status = "found";
     if (!customer) status = "not_found";
     else if ((item.category === "billing" || item.category === "delivery") && !order) status = "partial";
-    return { status: status, customer: customer, order: order, charges: charges, policy: policy };
+    return { status: status, customer: customer, order: order, charges: charges };
+  }
+
+  // ---- scripts/answers.py: the approved answers. `book` is what answers.load() returns --------
+  const NONE = "NONE";
+
+  function expectedAnswer(item, book) {
+    const f = item.facts || {};
+    const topic = pickTopic(item, f.customer, f.order, f.charges || []);
+    const id = (book.mapping[topic] || {}).answer || NONE;
+    if (id === NONE) return null;
+    const entry = book.entries[id];
+    return { id: id, title: entry.title, file: entry.file, text: entry[item.language || "EN"] };
+  }
+
+  function answerProblems(item, book) {
+    const used = item.answer_used;
+    if (!used) return ["no approved answer named"];
+    const wanted = expectedAnswer(item, book);
+    const wantedId = wanted ? wanted.id : NONE;
+    if (used !== wantedId) {
+      if (used !== NONE && !book.entries[used]) return ["names an approved answer that does not exist: " + used];
+      return ["wrong approved answer: " + used + ", this ticket needs " + wantedId];
+    }
+    const found = [];
+    if (!wanted) {
+      if ((item.draft || "").trim() !== book.holding[item.language]) found.push("no approved answer covers this, so the reply must be the holding note");
+      if (!item.needs_human) found.push("no approved answer covers this, so it must go to a person");
+    }
+    return found;
   }
 
   // ---- scripts/grounding.py ----------------------------------------------------------------
@@ -228,19 +254,19 @@
       customer: omitId(facts.customer),
       order: facts.order,
       charges: (facts.charges || []).map(omitId),
-      policy: omitId(facts.policy),
     });
   }
 
-  function groundingProblems(item) {
+  function groundingProblems(item, book) {
     const facts = item.facts;
     const draft = item.draft || "";
     if (facts === null || typeof facts !== "object") return ["no lookup result to check the draft against"];
     const found = [];
-    const allowed = new Set(numbersIn(factText(facts)).concat(numbersIn((item.subject || "") + " " + (item.body || ""))));
+    const answer = expectedAnswer(item, book);
+    const source = [factText(facts), answer ? answer.text : "", item.subject || "", item.body || ""].join(" ");
+    const allowed = new Set(numbersIn(source));
     const unknown = Array.from(new Set(numbersIn(draft).filter((n) => !allowed.has(n)))).sort();
     if (unknown.length) found.push("number not in the records or the ticket: " + unknown.join(", "));
-    const source = factText(facts) + " " + (item.subject || "") + " " + (item.body || "");
     const sourceDates = datesIn(source);
     const wrongDates = Array.from(datesIn(draft)).filter((d) => !sourceDates.has(d)).sort();
     if (wrongDates.length) found.push("date not in the records or the ticket (month-day): " + wrongDates.join(", "));
@@ -259,7 +285,7 @@
     return found;
   }
 
-  function replyProblems(item, cfg, table, words) {
+  function replyProblems(item, cfg, table, words, book) {
     const draft = item.draft;
     if (typeof draft !== "string" || draft.trim() === "") return ["draft is empty"];
     const found = [];
@@ -272,7 +298,8 @@
     if (hits.length) found.push("banned promise phrase: " + hits.join(", "));
     const leaked = internalWords(draft, table);
     if (leaked.length) found.push("internal words in draft: " + leaked.join(", "));
-    groundingProblems(item).forEach((p) => found.push(p));
+    answerProblems(item, book).forEach((p) => found.push(p));
+    groundingProblems(item, book).forEach((p) => found.push(p));
     if (item.status !== "waiting_for_approval") found.push("status must be waiting_for_approval");
     return found;
   }
@@ -287,10 +314,11 @@
     6: "no banned phrase and no internal words",
     7: "status is waiting_for_approval",
     8: "every fact in the draft matches the records",
+    9: "the draft names the right approved answer",
   };
-  const STAGE_FOR_CHECK = { 1: "01_intake", 2: "02_classify", 3: "02_classify", 4: "03_route", 5: "05_reply", 6: "05_reply", 7: "05_reply", 8: "05_reply" };
+  const STAGE_FOR_CHECK = { 1: "01_intake", 2: "02_classify", 3: "02_classify", 4: "03_route", 5: "05_reply", 6: "05_reply", 7: "05_reply", 8: "05_reply", 9: "05_reply" };
 
-  function failedChecks(t, cfg, table, words) {
+  function failedChecks(t, cfg, table, words, book) {
     const failed = [];
     if (!cfg.languages.includes(t.language)) failed.push(1);
     if (!cfg.categories.includes(t.category)) failed.push(2);
@@ -300,17 +328,18 @@
     if (draft.trim() === "" || detect(draft, words).language !== t.language || t.draft_language !== t.language) failed.push(5);
     if (bannedHits(draft, cfg).length || internalWords(draft, table).length) failed.push(6);
     if (t.status !== "waiting_for_approval") failed.push(7);
-    if (groundingProblems(t).length) failed.push(8);
+    if (groundingProblems(t, book).length) failed.push(8);
+    if (answerProblems(t, book).length) failed.push(9);
     return failed;
   }
 
-  function audit(tickets, cfg, table, words) {
+  function audit(tickets, cfg, table, words, book) {
     const ids = tickets.map((t) => t.id);
     const sampled = seededSample(ids, Math.min(cfg.sample_size, ids.length), cfg.sample_seed);
     const byId = {};
     tickets.forEach((t) => (byId[t.id] = t));
     const results = sampled.map((id) => {
-      const failed = failedChecks(byId[id], cfg, table, words);
+      const failed = failedChecks(byId[id], cfg, table, words, book);
       return { id: id, passed: failed.length === 0, failed_checks: failed };
     });
     const passed = results.filter((r) => r.passed).length;
@@ -349,13 +378,14 @@
         category: cls.category,
         priority: cls.priority,
         customer_id: ticket.customer_id,
-        needs_human: cls.needs_human || facts.status === "not_found",
+        needs_human: cls.needs_human || facts.status === "not_found" || !expectedAnswer({ subject: ticket.subject, body: ticket.body, category: cls.category, language: lang.language, facts: facts }, data.answers),
         facts: facts,
         lookup_status: facts.status,
         reason: cls.reason,
         team: routed ? routed.team : undefined,
         urgent: routed ? routed.urgent : false,
         draft: data.replies[ticket.id],
+        answer_used: data.answer_used[ticket.id],
         draft_language: lang.language,
         status: "waiting_for_approval",
       });
@@ -365,7 +395,7 @@
 
   return {
     mulberry32, seededSample, score, detect, validate, classificationProblems, route,
-    sentenceCount, bannedHits, internalWords, pickTopic, findFacts, groundingProblems, replyProblems, failedChecks, audit, buildRows,
+    sentenceCount, bannedHits, internalWords, pickTopic, findFacts, expectedAnswer, answerProblems, groundingProblems, replyProblems, failedChecks, audit, buildRows,
     CHECK_NAMES, STAGE_FOR_CHECK,
   };
 });

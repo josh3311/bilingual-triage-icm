@@ -2,6 +2,7 @@
 Usage: python scripts/build_site_data.py <run_id>
 """
 import sys
+from answers import load as load_answers
 from common import ROOT, config, language_words, load_json, load_stage, routing, run_dir, write_json
 
 
@@ -18,6 +19,8 @@ def build(run_id):
         "classify": {t["id"]: {k: t[k] for k in ("category", "priority", "needs_human", "reason")}
                      for t in load_stage(run_id, "02_classify.json")},
         "replies": {t["id"]: t["draft"] for t in reply},
+        "answers": load_answers(),
+        "answer_used": {t["id"]: t["answer_used"] for t in reply},
         "python_audit": audit,
     }
 

@@ -1,14 +1,16 @@
 """Check that a draft only states facts the records or the ticket back up. No AI involved.
 Rules:
 1. Every number in the draft (amounts, days, order numbers) must appear in the records for that ticket or in the ticket text.
-2. Every date ("November 1", "3 novembre") must be a date in the records, the policy or the ticket.
-3. Every amount ("64.50 dollars") must be a charge, an order total, or an amount from the policy or the ticket.
+2. Every date ("November 1", "3 novembre") must be a date in the records, the approved answer or the ticket.
+3. Every amount ("64.50 dollars") must be a charge, an order total, or an amount from the approved answer or the ticket.
 4. Status claims (in transit, delivered, account locked, not shipped) must match the records.
 5. The draft may not say an action was already taken ("we have cancelled your order").
 6. For billing and delivery tickets with an order on record, the draft must name the order number.
 """
 import json
 import re
+
+from answers import expected
 
 NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
 
@@ -62,9 +64,14 @@ def fact_text(facts):
         "customer": {k: v for k, v in (facts.get("customer") or {}).items() if k != "id"},
         "order": facts.get("order"),
         "charges": [{k: v for k, v in c.items() if k != "id"} for c in facts.get("charges", [])],
-        "policy": {k: v for k, v in (facts.get("policy") or {}).items() if k != "id"},
     }
     return json.dumps(keep, ensure_ascii=False)
+
+
+def answer_text(item):
+    """The wording of the approved answer this ticket needs. Its rules and numbers may be quoted."""
+    answer = expected(item)
+    return answer["text"] if answer else ""
 
 
 def numbers(text):
@@ -77,11 +84,11 @@ def problems(item):
     if not isinstance(facts, dict):
         return ["no lookup result to check the draft against"]
     found = []
-    allowed = numbers(fact_text(facts)) | numbers(item.get("subject", "") + " " + item.get("body", ""))
+    source = " ".join([fact_text(facts), answer_text(item), item.get("subject", ""), item.get("body", "")])
+    allowed = numbers(source)
     unknown = sorted({normalize(t) for t in NUMBER.findall(draft)} - allowed)
     if unknown:
         found.append("number not in the records or the ticket: " + ", ".join(unknown))
-    source = fact_text(facts) + " " + item.get("subject", "") + " " + item.get("body", "")
     if dates(draft) - dates(source):
         wrong = ", ".join(sorted(f"{m:02d}-{d:02d}" for m, d in dates(draft) - dates(source)))
         found.append("date not in the records or the ticket (month-day): " + wrong)

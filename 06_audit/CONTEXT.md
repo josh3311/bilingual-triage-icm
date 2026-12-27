@@ -14,10 +14,10 @@ None. If the same AI that wrote the replies also judged them, it would mark its 
 ## 4. Scripts used
 | Script | What it does | Prints |
 |---|---|---|
-| `scripts/audit_sample.py` | Picks 20 of 30 tickets using the fixed seed `42`, so a re-run checks the same 20. For each, runs 8 checks (below). | One line per ticket, then `AUDIT PASS 20/20` or `AUDIT FAIL 17/20` with the failing ids and the stage to fix |
+| `scripts/audit_sample.py` | Picks 20 of 30 tickets using the fixed seed `42`, so a re-run checks the same 20. For each, runs 9 checks (below). | One line per ticket, then `AUDIT PASS 20/20` or `AUDIT FAIL 17/20` with the failing ids and the stage to fix |
 | `scripts/export_approved.py` | After a person marks drafts `approved`, writes only those to `runs/<run_id>/outbox.json`. It does not send. | `EXPORTED <n> drafts` |
 
-The 8 checks per sampled ticket:
+The 9 checks per sampled ticket:
 1. Language tag is `EN` or `FR`.
 2. Category is in the allowed 6.
 3. Priority is in the allowed 3.
@@ -26,6 +26,7 @@ The 8 checks per sampled ticket:
 6. Draft has no banned promise phrase.
 7. Draft status is `waiting_for_approval`.
 8. Every number, date and status claim in the draft matches the records (and the draft names the order on billing and delivery tickets).
+9. The draft names the approved answer this ticket needs, or the holding note when none covers it.
 
 ## 5. Done when
 `audit_sample.py` prints `AUDIT PASS 20/20`. PASS needs all 20. The checks are exact rules, so 19 of 20 means a real bug, not noise.

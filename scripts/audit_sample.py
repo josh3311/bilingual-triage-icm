@@ -1,18 +1,19 @@
 """Stage 06: audit a fixed sample of tickets end to end. No AI involved.
 
 Usage: python scripts/audit_sample.py <run_id>
-Picks 20 tickets with seed 42, runs 8 checks on each, prints AUDIT PASS or AUDIT FAIL and writes 06_audit.json.
+Picks 20 tickets with seed 42, runs 9 checks on each, prints AUDIT PASS or AUDIT FAIL and writes 06_audit.json.
 PASS needs every sampled ticket to pass every check.
 """
 import sys
 
+from answers import problems as answer_problems
 from check_reply import banned_hits, internal_words
 from common import config, load_stage, routing, run_dir, seeded_sample, write_json
 from detect_language import detect
 from grounding import problems as grounding_problems
 
 # Which stage to fix when a check fails.
-STAGE_FOR_CHECK = {1: "01_intake", 2: "02_classify", 3: "02_classify", 4: "03_route", 5: "05_reply", 6: "05_reply", 7: "05_reply", 8: "05_reply"}
+STAGE_FOR_CHECK = {1: "01_intake", 2: "02_classify", 3: "02_classify", 4: "03_route", 5: "05_reply", 6: "05_reply", 7: "05_reply", 8: "05_reply", 9: "05_reply"}
 
 
 def failed_checks(ticket, cfg, table):
@@ -34,6 +35,8 @@ def failed_checks(ticket, cfg, table):
         failed.append(7)
     if grounding_problems(ticket):
         failed.append(8)
+    if answer_problems(ticket):
+        failed.append(9)
     return failed
 
 

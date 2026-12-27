@@ -1,5 +1,5 @@
 {
-  "run_id": "2026-11-15_01",
+  "run_id": "2026-12-27_01",
   "config": {
     "languages": [
       "EN",
@@ -880,218 +880,6 @@
         "kind": "service_fee",
         "description": "Frais de traitement accéléré"
       }
-    ],
-    "policies": [
-      {
-        "id": "P_late_delivery_EN",
-        "topic": "late_delivery",
-        "language": "EN",
-        "title": "Late or missing package",
-        "body": "Tracking updates can take up to 2 business days to appear. If a package has not arrived 14 days after it shipped, the team opens a trace request with the carrier."
-      },
-      {
-        "id": "P_late_delivery_FR",
-        "topic": "late_delivery",
-        "language": "FR",
-        "title": "Colis en retard ou introuvable",
-        "body": "Les mises à jour du suivi peuvent prendre jusqu'à 2 jours ouvrables. Si un colis n'est pas arrivé 14 jours après son expédition, l'équipe ouvre une demande de recherche auprès du transporteur."
-      },
-      {
-        "id": "P_double_charge_EN",
-        "topic": "double_charge",
-        "language": "EN",
-        "title": "Charged twice for one order",
-        "body": "A second charge on the same order is reviewed by the team, who compare the charge records. A pending charge can take 3 business days to clear."
-      },
-      {
-        "id": "P_double_charge_FR",
-        "topic": "double_charge",
-        "language": "FR",
-        "title": "Débité deux fois pour une commande",
-        "body": "Un second prélèvement sur la même commande est examiné par l'équipe, qui compare les relevés. Un prélèvement en attente peut prendre 3 jours ouvrables à disparaître."
-      },
-      {
-        "id": "P_billing_line_EN",
-        "topic": "billing_line",
-        "language": "EN",
-        "title": "Questions about an invoice line",
-        "body": "An invoice can include a service fee. The team explains each line on an invoice on request."
-      },
-      {
-        "id": "P_billing_line_FR",
-        "topic": "billing_line",
-        "language": "FR",
-        "title": "Questions sur une ligne de facture",
-        "body": "Une facture peut comprendre des frais de service. L'équipe explique chaque ligne d'une facture sur demande."
-      },
-      {
-        "id": "P_locked_account_EN",
-        "topic": "locked_account",
-        "language": "EN",
-        "title": "Locked account",
-        "body": "An account is locked after 5 failed login attempts. The team confirms who you are before unlocking it."
-      },
-      {
-        "id": "P_locked_account_FR",
-        "topic": "locked_account",
-        "language": "FR",
-        "title": "Compte bloqué",
-        "body": "Un compte est bloqué après 5 tentatives de connexion échouées. L'équipe confirme votre identité avant de le débloquer."
-      },
-      {
-        "id": "P_password_reset_EN",
-        "topic": "password_reset",
-        "language": "EN",
-        "title": "Password reset email",
-        "body": "The reset email goes to the address on the account. If it has not arrived after 10 minutes, check the spam folder."
-      },
-      {
-        "id": "P_password_reset_FR",
-        "topic": "password_reset",
-        "language": "FR",
-        "title": "Courriel de réinitialisation du mot de passe",
-        "body": "Le courriel de réinitialisation est envoyé à l'adresse du compte. S'il n'est pas arrivé après 10 minutes, vérifiez le dossier des courriels indésirables."
-      },
-      {
-        "id": "P_address_change_EN",
-        "topic": "address_change",
-        "language": "EN",
-        "title": "Changing a delivery address",
-        "body": "A delivery address can be changed only before an order ships. After it ships, the carrier handles any redirection."
-      },
-      {
-        "id": "P_address_change_FR",
-        "topic": "address_change",
-        "language": "FR",
-        "title": "Modifier une adresse de livraison",
-        "body": "Une adresse de livraison ne peut être modifiée qu'avant l'expédition de la commande. Après l'expédition, le transporteur s'occupe de toute redirection."
-      },
-      {
-        "id": "P_email_change_EN",
-        "topic": "email_change",
-        "language": "EN",
-        "title": "Changing the account email",
-        "body": "The email address on an account is changed in the account settings after the team confirms your identity."
-      },
-      {
-        "id": "P_email_change_FR",
-        "topic": "email_change",
-        "language": "FR",
-        "title": "Changer le courriel du compte",
-        "body": "L'adresse courriel d'un compte se change dans les paramètres du compte, après que l'équipe a confirmé votre identité."
-      },
-      {
-        "id": "P_receipt_EN",
-        "topic": "receipt",
-        "language": "EN",
-        "title": "Receipt copies",
-        "body": "A copy of the receipt is available for any paid order on request."
-      },
-      {
-        "id": "P_receipt_FR",
-        "topic": "receipt",
-        "language": "FR",
-        "title": "Copies de reçu",
-        "body": "Une copie du reçu est disponible sur demande pour toute commande payée."
-      },
-      {
-        "id": "P_holiday_hours_EN",
-        "topic": "holiday_hours",
-        "language": "EN",
-        "title": "Holiday hours",
-        "body": "Support is closed on December 25 and January 1. On December 24 and 31, support is open from 9 to 14."
-      },
-      {
-        "id": "P_holiday_hours_FR",
-        "topic": "holiday_hours",
-        "language": "FR",
-        "title": "Heures des fêtes",
-        "body": "Le soutien est fermé le 25 décembre et le 1er janvier. Les 24 et 31 décembre, le soutien est ouvert de 9 h à 14 h."
-      },
-      {
-        "id": "P_sunday_delivery_EN",
-        "topic": "sunday_delivery",
-        "language": "EN",
-        "title": "Sunday delivery",
-        "body": "Deliveries are made Monday to Saturday. There are no Sunday deliveries."
-      },
-      {
-        "id": "P_sunday_delivery_FR",
-        "topic": "sunday_delivery",
-        "language": "FR",
-        "title": "Livraison le dimanche",
-        "body": "Les livraisons ont lieu du lundi au samedi. Il n'y a pas de livraison le dimanche."
-      },
-      {
-        "id": "P_return_policy_EN",
-        "topic": "return_policy",
-        "language": "EN",
-        "title": "Returns",
-        "body": "Items can be returned within 30 days of delivery. The team reviews each return request."
-      },
-      {
-        "id": "P_return_policy_FR",
-        "topic": "return_policy",
-        "language": "FR",
-        "title": "Retours",
-        "body": "Les articles peuvent être retournés dans les 30 jours suivant la livraison. L'équipe examine chaque demande de retour."
-      },
-      {
-        "id": "P_product_defect_EN",
-        "topic": "product_defect",
-        "language": "EN",
-        "title": "Damaged or faulty items",
-        "body": "An item that arrives damaged or does not work is reviewed by the team, who may ask for photos."
-      },
-      {
-        "id": "P_product_defect_FR",
-        "topic": "product_defect",
-        "language": "FR",
-        "title": "Article endommagé ou défectueux",
-        "body": "Un article qui arrive endommagé ou qui ne fonctionne pas est examiné par l'équipe, qui peut demander des photos."
-      },
-      {
-        "id": "P_app_issue_EN",
-        "topic": "app_issue",
-        "language": "EN",
-        "title": "App problems",
-        "body": "App problems are reviewed by technical support, who may ask for the app version and the device model."
-      },
-      {
-        "id": "P_app_issue_FR",
-        "topic": "app_issue",
-        "language": "FR",
-        "title": "Problèmes avec l'application",
-        "body": "Les problèmes d'application sont examinés par le soutien technique, qui peut demander la version de l'application et le modèle de l'appareil."
-      },
-      {
-        "id": "P_complaint_EN",
-        "topic": "complaint",
-        "language": "EN",
-        "title": "Service complaints",
-        "body": "A service complaint is reviewed by a team lead, who may listen to the call record."
-      },
-      {
-        "id": "P_complaint_FR",
-        "topic": "complaint",
-        "language": "FR",
-        "title": "Plaintes sur le service",
-        "body": "Une plainte sur le service est examinée par un chef d'équipe, qui peut écouter l'enregistrement de l'appel."
-      },
-      {
-        "id": "P_general_EN",
-        "topic": "general",
-        "language": "EN",
-        "title": "General questions",
-        "body": "Questions that do not fit another topic are answered by the general support queue."
-      },
-      {
-        "id": "P_general_FR",
-        "topic": "general",
-        "language": "FR",
-        "title": "Questions générales",
-        "body": "Les questions qui ne correspondent à aucun autre sujet sont traitées par la file de soutien général."
-      }
     ]
   },
   "classify": {
@@ -1277,39 +1065,225 @@
     }
   },
   "replies": {
-    "T001": "Hello, thank you for contacting us. Our records show two payments of 64.50 dollars on order 5521, both dated November 1. A member of our team will compare the two charges and follow up with you. A pending charge can take 3 business days to clear. Kind regards, Customer Care Team",
-    "T002": "Bonjour, merci de nous avoir écrit. Notre dossier indique que la commande 7340 a été expédiée le 30 octobre et que le suivi affiche toujours en transit. Les mises à jour du suivi peuvent prendre jusqu'à 2 jours ouvrables. Un membre de notre équipe vérifiera le suivi auprès du transporteur et reviendra vers vous. Cordialement, L'équipe du service à la clientèle",
-    "T003": "Hello, thank you for contacting us. Our records show your account has been locked since November 2, which happens after 5 failed login attempts. A member of our team will confirm who you are before unlocking it. We will contact you with the next steps. Kind regards, Customer Care Team",
-    "T004": "Bonjour, merci de nous avoir écrit. Notre dossier montre pour la commande 6650 un paiement de 54,00 dollars et des frais de service de 6,50 dollars, datés du 2 novembre. Une facture peut comprendre des frais de service. Un membre de notre équipe peut vous expliquer chaque ligne de votre facture. Cordialement, L'équipe du service à la clientèle",
-    "T005": "Hello, thank you for contacting us. Our records show order 7011 shipped on October 20 and that its tracking has not been updated since October 24. A package that has not arrived 14 days after shipping can be traced with the carrier, and your order is past that point. A member of our team will follow up with you about the next step. Kind regards, Customer Care Team",
-    "T006": "Bonjour, merci de nous avoir écrit. Notre dossier indique que la commande 7120 a été livrée le 3 novembre. Un appareil qui ne fonctionne pas est examiné par notre équipe, qui peut vous demander des photos. Un membre de notre équipe vous contactera pour la suite. Cordialement, L'équipe du service à la clientèle",
-    "T007": "Hello, thank you for contacting us. We are sorry to hear that you waited 40 minutes on the phone without getting the help you needed. A service complaint is reviewed by a team lead, who may listen to the call record. A member of our team will follow up with you. Kind regards, Customer Care Team",
-    "T008": "Bonjour, merci de nous avoir écrit. Notre dossier indique que votre compte est bloqué depuis le 5 novembre, ce qui arrive après 5 tentatives de connexion échouées. Un membre de notre équipe confirmera votre identité avant de le débloquer. Nous vous contacterons avec les prochaines étapes. Cordialement, L'équipe du service à la clientèle",
-    "T009": "Hello, thank you for contacting us. Our records show order 7203 was delivered on November 5. An item that arrives damaged is reviewed by our team, who may ask for photos, so the photos you mentioned will be helpful. A member of our team will follow up with you. Kind regards, Customer Care Team",
-    "T010": "Bonjour, merci de nous avoir écrit. Nous vous remercions de votre question. Les livraisons ont lieu du lundi au samedi, et il n'y a pas de livraison le dimanche. N'hésitez pas à nous écrire si vous avez d'autres questions. Cordialement, L'équipe du service à la clientèle",
-    "T011": "Hello, thank you for contacting us. Support is closed on December 25 and January 1. On December 24 and 31, support is open from 9 to 14. Please write to us again if you have another question. Kind regards, Customer Care Team",
-    "T012": "Bonjour, merci de nous avoir écrit. Notre dossier indique que la commande 7388 a été livrée le 7 novembre. Nous vous remercions de nous avoir signalé que la boîte est arrivée abîmée. Un membre de notre équipe prendra note de votre signalement et vous contactera si une vérification est nécessaire. Cordialement, L'équipe du service à la clientèle",
-    "T013": "Hello, thank you for contacting us. Our records show a service fee of 14.99 dollars on order 6409, dated November 3, listed as an express handling fee. The payment for the order itself was 120.00 dollars. A member of our team can explain every line of the invoice and will follow up with you. Kind regards, Customer Care Team",
-    "T014": "Bonjour, merci de nous avoir écrit. Nous sommes désolés que vous ayez dû nous écrire une troisième fois sans recevoir de réponse. Votre dossier sera examiné personnellement par un chef d'équipe. Un membre de notre équipe communiquera avec vous. Cordialement, L'équipe du service à la clientèle",
-    "T015": "Hello, thank you for contacting us. Our records show order 6107 has not shipped yet, and an address can be changed only before an order ships. A member of our team will check the order and follow up with you about the apartment number. Kind regards, Customer Care Team",
-    "T016": "Bonjour, merci de nous avoir écrit. Notre dossier montre deux paiements de 112,30 dollars pour la commande 8812, tous deux datés du 3 novembre. Un membre de notre équipe comparera les relevés et vous répondra. Un prélèvement en attente peut prendre 3 jours ouvrables à disparaître. Cordialement, L'équipe du service à la clientèle",
-    "T017": "Hello, thank you for contacting us. Our records show order 7455 shipped on November 4 and is in transit. Items can be returned within 30 days of delivery. Because your message covers several topics, a member of our team will review it personally and follow up with you. Kind regards, Customer Care Team",
-    "T018": "Bonjour, merci de nous avoir écrit. Nous comprenons que l'application se ferme toute seule lorsque vous ouvrez votre panier, même après une réinstallation. Nos spécialistes peuvent vous demander la version de l'application et le modèle de votre appareil. Un membre de notre équipe vous contactera avec les prochaines étapes. Cordialement, L'équipe du service à la clientèle",
-    "T019": "Hello, thank you for contacting us. The reset email goes to the address on your account. If it has not arrived after 10 minutes, please check your spam folder. A member of our team will follow up with you if it still does not arrive. Kind regards, Customer Care Team",
-    "T020": "Bonjour, merci de nous avoir écrit. Nous sommes désolés que le service reçu hier ne vous ait pas satisfait. Une plainte sur le service est examinée par un chef d'équipe. Un membre de notre équipe vous contactera. Cordialement, L'équipe du service à la clientèle",
-    "T021": "Hello, thank you for contacting us. We are glad to hear that you find our new website easy to use. We have shared your kind feedback with our team. Kind regards, Customer Care Team",
-    "T022": "Bonjour, merci de nous avoir écrit. Nous comprenons que vous avez un problème avec votre dossier et que vous aimeriez être rappelé. Un membre de notre équipe examinera votre message personnellement et vous contactera. Cordialement, L'équipe du service à la clientèle",
-    "T023": "Hello, thank you for contacting us. Our records show order 7512 shipped on November 5 and that its tracking was last updated on November 9. Tracking updates can take up to 2 business days to appear. A member of our team will review the tracking details and follow up with you. Kind regards, Customer Care Team",
-    "T024": "Bonjour, merci de nous avoir écrit. L'adresse courriel d'un compte se change dans les paramètres du compte, après que nous avons confirmé votre identité. Un membre de notre équipe vous guidera dans cette démarche. Cordialement, L'équipe du service à la clientèle",
-    "T025": "Hello, thank you for contacting us. Our records show order 7030 was paid on October 25 for 39.99 dollars, and a copy of the receipt is available for any paid order. A member of our team will send you the receipt. Kind regards, Customer Care Team",
-    "T026": "Bonjour, merci de nous avoir écrit. Nous n'avons pas pu associer votre message à un dossier client. Un membre de notre équipe vous contactera pour confirmer vos coordonnées avant d'examiner votre demande de vis manquante. Cordialement, L'équipe du service à la clientèle",
-    "T027": "Hello, thank you for contacting us. We are sorry to hear that your call with our agent yesterday went poorly. A service complaint is reviewed by a team lead, who may listen to the call record. A member of our team will follow up with you. Kind regards, Customer Care Team",
-    "T028": "Bonjour, merci de nous avoir écrit. Notre dossier indique que la commande 7101 a été expédiée le 28 octobre et que le suivi n'a pas été mis à jour depuis le 2 novembre. Un colis qui n'est pas arrivé 14 jours après son expédition peut faire l'objet d'une recherche auprès du transporteur, et votre commande a dépassé ce délai. Un membre de notre équipe vous contactera. Cordialement, L'équipe du service à la clientèle",
-    "T029": "Hello, thank you for contacting us. We understand the app crashes every time you open your cart, even after reinstalling it. Our specialists may ask for the app version and the device model. A member of our team will follow up with you. Kind regards, Customer Care Team",
-    "T030": "Bonjour, merci de nous avoir écrit. Notre dossier montre des frais de traitement accéléré de 14,99 dollars sur la commande 6520, datés du 5 novembre. Le paiement de la commande elle-même était de 47,00 dollars. Un membre de notre équipe peut vous expliquer chaque ligne de votre relevé. Cordialement, L'équipe du service à la clientèle"
+    "T001": "Hello, thank you for contacting us. We can see two payments of 64.50 dollars for order 5521, both on November 1. Our team will compare the two charges and get back to you. A pending charge can take 3 business days to clear. Kind regards, Customer Care Team",
+    "T002": "Bonjour, merci de nous avoir écrit. Votre commande 7340 a été expédiée le 30 octobre et le suivi indique qu'elle est toujours en transit. Le suivi peut prendre jusqu'à 2 jours ouvrables pour se mettre à jour. Un membre de notre équipe vérifiera votre colis et reviendra vers vous. Cordialement, L'équipe du service à la clientèle",
+    "T003": "Hello, thank you for contacting us. Your account is locked since November 2, because an account locks after 5 failed login attempts. Our team will first confirm who you are, then unlock it. We will contact you with the next step. Kind regards, Customer Care Team",
+    "T004": "Bonjour, merci de nous avoir écrit. Pour la commande 6650, nous voyons un paiement de 54,00 dollars et des frais de service de 6,50 dollars, datés du 2 novembre. Une facture peut comprendre des frais en plus de la commande. Un membre de notre équipe vous expliquera chaque ligne. Cordialement, L'équipe du service à la clientèle",
+    "T005": "Hello, thank you for contacting us. Order 7011 shipped on October 20 and its tracking has not changed since October 24. When a package has not arrived 14 days after shipping, we ask the carrier to trace it, and yours is past that point. A member of our team will follow up with you. Kind regards, Customer Care Team",
+    "T006": "Bonjour, merci de nous avoir écrit. Nous sommes désolés que votre appareil ne s'allume pas. La commande 7120 a été livrée le 3 novembre. Notre équipe examinera le problème et pourrait vous demander des photos. Cordialement, L'équipe du service à la clientèle",
+    "T007": "Hello, thank you for contacting us. We are sorry that you waited 40 minutes on the phone and did not get help. A team lead reviews each service complaint and may listen to the call recording. A member of our team will follow up with you. Kind regards, Customer Care Team",
+    "T008": "Bonjour, merci de nous avoir écrit. Votre compte est bloqué depuis le 5 novembre, car un compte se bloque après 5 tentatives de connexion échouées. Notre équipe confirmera d'abord votre identité, puis le débloquera. Nous vous contacterons pour la prochaine étape. Cordialement, L'équipe du service à la clientèle",
+    "T009": "Hello, thank you for contacting us. We are sorry that your item arrived cracked. Order 7203 was delivered on November 5. Our team will review it, so please keep your photos handy. Kind regards, Customer Care Team",
+    "T010": "Bonjour, merci de nous avoir écrit. Nous livrons du lundi au samedi. Il n'y a pas de livraison le dimanche. Vous pouvez nous écrire si vous avez une autre question. Cordialement, L'équipe du service à la clientèle",
+    "T011": "Hello, thank you for contacting us. Support is closed on December 25 and January 1. On December 24 and 31, we are open from 9 to 14. You can write to us again with any other question. Kind regards, Customer Care Team",
+    "T012": "Bonjour, merci de nous avoir écrit. Merci de nous avoir signalé que la boîte de la commande 7388 est arrivée abîmée. Cette commande a été livrée le 7 novembre. Notre équipe examinera votre message et vous contactera au besoin. Cordialement, L'équipe du service à la clientèle",
+    "T013": "Hello, thank you for contacting us. The 14.99 dollars is an express handling fee on order 6409, dated November 3. It is separate from the 120.00 dollars you paid for the order. A member of our team can explain any other line. Kind regards, Customer Care Team",
+    "T014": "Bonjour, merci de nous avoir écrit. Nous sommes désolés que vous ayez dû nous écrire une troisième fois sans réponse. Un chef d'équipe examinera votre plainte personnellement. Un membre de notre équipe communiquera avec vous. Cordialement, L'équipe du service à la clientèle",
+    "T015": "Hello, thank you for contacting us. Order 6107 has not shipped yet, so the address can still be changed. A member of our team will check your apartment number and follow up with you. After an order ships, the carrier handles any change. Kind regards, Customer Care Team",
+    "T016": "Bonjour, merci de nous avoir écrit. Nous voyons deux paiements de 112,30 dollars pour la commande 8812, tous deux le 3 novembre. Notre équipe comparera les deux prélèvements et vous répondra. Un prélèvement en attente peut prendre 3 jours ouvrables à disparaître. Cordialement, L'équipe du service à la clientèle",
+    "T017": "Hello, thank you for contacting us. You can return items within 30 days of delivery. Order 7455 shipped on November 4 and is still in transit. You asked about more than one thing, so a member of our team will review your whole message. Kind regards, Customer Care Team",
+    "T018": "Bonjour, merci de nous avoir écrit. Nous comprenons que l'application se ferme quand vous ouvrez votre panier, même après l'avoir réinstallée. Nos spécialistes pourraient vous demander la version de l'application et le modèle de votre appareil. Un membre de notre équipe vous contactera. Cordialement, L'équipe du service à la clientèle",
+    "T019": "Hello, thank you for contacting us. The reset email goes to the address on your account. If it has not arrived after 10 minutes, please check your spam folder. If it is still missing, a member of our team will help you. Kind regards, Customer Care Team",
+    "T020": "Bonjour, merci de nous avoir écrit. Nous sommes désolés que le service reçu hier n'ait pas été à la hauteur. Un chef d'équipe examine chaque plainte et peut écouter l'enregistrement de l'appel. Un membre de notre équipe vous contactera. Cordialement, L'équipe du service à la clientèle",
+    "T021": "Hello, thank you for contacting us. A member of our team will read your message personally and follow up with you. Kind regards, Customer Care Team",
+    "T022": "Bonjour, merci de nous avoir écrit. Un membre de notre équipe lira votre message personnellement et communiquera avec vous. Cordialement, L'équipe du service à la clientèle",
+    "T023": "Hello, thank you for contacting us. Order 7512 shipped on November 5 and its tracking was last updated on November 9. Tracking can take up to 2 business days to update. A member of our team will check on your package and follow up with you. Kind regards, Customer Care Team",
+    "T024": "Bonjour, merci de nous avoir écrit. Vous pouvez changer votre adresse courriel dans les paramètres du compte. Nous devons d'abord confirmer votre identité. Un membre de notre équipe vous guidera. Cordialement, L'équipe du service à la clientèle",
+    "T025": "Hello, thank you for contacting us. We can see a payment of 39.99 dollars for order 7030 on October 25. A copy of the receipt is available for any paid order. A member of our team will send it to you. Kind regards, Customer Care Team",
+    "T026": "Bonjour, merci de nous avoir écrit. Nous n'avons pas trouvé de dossier client lié à votre message. Un membre de notre équipe confirmera d'abord vos coordonnées. Il examinera ensuite votre demande pour la vis manquante. Cordialement, L'équipe du service à la clientèle",
+    "T027": "Hello, thank you for contacting us. We are sorry that the agent you spoke to yesterday was rude and hung up. A team lead reviews each service complaint and may listen to the call recording. A member of our team will follow up with you. Kind regards, Customer Care Team",
+    "T028": "Bonjour, merci de nous avoir écrit. La commande 7101 a été expédiée le 28 octobre et le suivi n'a pas changé depuis le 2 novembre. Quand un colis n'arrive pas 14 jours après son expédition, nous demandons au transporteur de le rechercher, et le vôtre a dépassé ce délai. Un membre de notre équipe vous contactera. Cordialement, L'équipe du service à la clientèle",
+    "T029": "Hello, thank you for contacting us. We understand the app crashes when you open your cart, even after reinstalling it. Our app specialists may ask for the app version and your device model. A member of our team will follow up with you. Kind regards, Customer Care Team",
+    "T030": "Bonjour, merci de nous avoir écrit. Les frais de 14,99 dollars sont des frais de traitement accéléré sur la commande 6520, datés du 5 novembre. Ils sont séparés du paiement de 47,00 dollars pour la commande. Un membre de notre équipe peut vous expliquer toute autre ligne. Cordialement, L'équipe du service à la clientèle"
+  },
+  "answers": {
+    "mapping": {
+      "double_charge": {
+        "answer": "BIL-01",
+        "file": "billing.md"
+      },
+      "billing_line": {
+        "answer": "BIL-02",
+        "file": "billing.md"
+      },
+      "receipt": {
+        "answer": "BIL-03",
+        "file": "billing.md"
+      },
+      "late_delivery": {
+        "answer": "DEL-01",
+        "file": "delivery.md"
+      },
+      "address_change": {
+        "answer": "DEL-02",
+        "file": "delivery.md"
+      },
+      "sunday_delivery": {
+        "answer": "DEL-03",
+        "file": "delivery.md"
+      },
+      "locked_account": {
+        "answer": "ACC-01",
+        "file": "account_access.md"
+      },
+      "password_reset": {
+        "answer": "ACC-02",
+        "file": "account_access.md"
+      },
+      "email_change": {
+        "answer": "ACC-03",
+        "file": "account_access.md"
+      },
+      "product_defect": {
+        "answer": "PRD-01",
+        "file": "product_issue.md"
+      },
+      "app_issue": {
+        "answer": "PRD-02",
+        "file": "product_issue.md"
+      },
+      "complaint": {
+        "answer": "CMP-01",
+        "file": "complaint.md"
+      },
+      "return_policy": {
+        "answer": "OTH-01",
+        "file": "other.md"
+      },
+      "holiday_hours": {
+        "answer": "OTH-02",
+        "file": "other.md"
+      },
+      "general": {
+        "answer": "NONE",
+        "file": "none"
+      }
+    },
+    "entries": {
+      "ACC-01": {
+        "title": "A locked account",
+        "file": "account_access.md",
+        "EN": "An account is locked after 5 failed login attempts. Our team confirms who the customer is before unlocking it.",
+        "FR": "Un compte est bloqué après 5 tentatives de connexion échouées. Notre équipe confirme l'identité du client avant de le débloquer."
+      },
+      "ACC-02": {
+        "title": "A password reset email that did not arrive",
+        "file": "account_access.md",
+        "EN": "The reset email goes to the address on the account. If it has not arrived after 10 minutes, the customer should check the spam folder.",
+        "FR": "Le courriel de réinitialisation est envoyé à l'adresse du compte. S'il n'est pas arrivé après 10 minutes, le client devrait vérifier le dossier des courriels indésirables."
+      },
+      "ACC-03": {
+        "title": "Changing the email on an account",
+        "file": "account_access.md",
+        "EN": "The email address is changed in the account settings, after our team confirms the customer's identity.",
+        "FR": "L'adresse courriel se change dans les paramètres du compte, après que notre équipe a confirmé l'identité du client."
+      },
+      "BIL-01": {
+        "title": "Charged twice for one order",
+        "file": "billing.md",
+        "EN": "Our team compares the two charges and follows up with the customer. A pending charge can take 3 business days to clear.",
+        "FR": "Notre équipe compare les deux prélèvements et revient vers le client. Un prélèvement en attente peut prendre 3 jours ouvrables à disparaître."
+      },
+      "BIL-02": {
+        "title": "A charge or invoice line they don't understand",
+        "file": "billing.md",
+        "EN": "An invoice can include a service fee on top of the order. Our team explains each line when the customer asks.",
+        "FR": "Une facture peut comprendre des frais en plus de la commande. Notre équipe explique chaque ligne quand le client le demande."
+      },
+      "BIL-03": {
+        "title": "A copy of a receipt",
+        "file": "billing.md",
+        "EN": "A copy of the receipt is available for any paid order. A team member sends it on request.",
+        "FR": "Une copie du reçu est disponible pour toute commande payée. Un membre de l'équipe l'envoie sur demande."
+      },
+      "CMP-01": {
+        "title": "Unhappy with the service they got",
+        "file": "complaint.md",
+        "EN": "We are sorry about the experience. A team lead reviews each service complaint and may listen to the call recording.",
+        "FR": "Nous sommes désolés pour cette expérience. Un chef d'équipe examine chaque plainte et peut écouter l'enregistrement de l'appel."
+      },
+      "DEL-01": {
+        "title": "A late or missing package",
+        "file": "delivery.md",
+        "EN": "Tracking updates can take up to 2 business days to appear. If a package has not arrived 14 days after it shipped, our team asks the carrier to trace it.",
+        "FR": "Les mises à jour du suivi peuvent prendre jusqu'à 2 jours ouvrables. Si un colis n'est pas arrivé 14 jours après son expédition, notre équipe demande au transporteur de le rechercher."
+      },
+      "DEL-02": {
+        "title": "Changing a delivery address",
+        "file": "delivery.md",
+        "EN": "A delivery address can be changed only before the order ships. After it ships, the carrier handles any change.",
+        "FR": "Une adresse de livraison peut être modifiée seulement avant l'expédition. Après l'expédition, le transporteur s'occupe de tout changement."
+      },
+      "DEL-03": {
+        "title": "Delivery on Sunday",
+        "file": "delivery.md",
+        "EN": "Deliveries are made Monday to Saturday. There are no Sunday deliveries.",
+        "FR": "Les livraisons ont lieu du lundi au samedi. Il n'y a pas de livraison le dimanche."
+      },
+      "OTH-01": {
+        "title": "Returning an item",
+        "file": "other.md",
+        "EN": "Items can be returned within 30 days of delivery. Our team reviews each return request.",
+        "FR": "Les articles peuvent être retournés dans les 30 jours suivant la livraison. Notre équipe examine chaque demande de retour."
+      },
+      "OTH-02": {
+        "title": "Holiday opening hours",
+        "file": "other.md",
+        "EN": "Support is closed on December 25 and January 1. On December 24 and 31, support is open from 9 to 14.",
+        "FR": "Le soutien est fermé le 25 décembre et le 1er janvier. Les 24 et 31 décembre, le soutien est ouvert de 9 h à 14 h."
+      },
+      "PRD-01": {
+        "title": "Something damaged, broken, missing a part or not working",
+        "file": "product_issue.md",
+        "EN": "Our team reviews any item that arrives damaged, incomplete or not working, and may ask for photos.",
+        "FR": "Notre équipe examine tout article qui arrive endommagé, incomplet ou défectueux, et peut demander des photos."
+      },
+      "PRD-02": {
+        "title": "The app crashing or not working",
+        "file": "product_issue.md",
+        "EN": "Our app specialists look into app problems and may ask for the app version and the phone or device model.",
+        "FR": "Nos spécialistes de l'application examinent les problèmes et peuvent demander la version de l'application et le modèle de l'appareil."
+      }
+    },
+    "holding": {
+      "EN": "Hello, thank you for contacting us. A member of our team will read your message personally and follow up with you. Kind regards, Customer Care Team",
+      "FR": "Bonjour, merci de nous avoir écrit. Un membre de notre équipe lira votre message personnellement et communiquera avec vous. Cordialement, L'équipe du service à la clientèle"
+    }
+  },
+  "answer_used": {
+    "T001": "BIL-01",
+    "T002": "DEL-01",
+    "T003": "ACC-01",
+    "T004": "BIL-02",
+    "T005": "DEL-01",
+    "T006": "PRD-01",
+    "T007": "CMP-01",
+    "T008": "ACC-01",
+    "T009": "PRD-01",
+    "T010": "DEL-03",
+    "T011": "OTH-02",
+    "T012": "PRD-01",
+    "T013": "BIL-02",
+    "T014": "CMP-01",
+    "T015": "DEL-02",
+    "T016": "BIL-01",
+    "T017": "OTH-01",
+    "T018": "PRD-02",
+    "T019": "ACC-02",
+    "T020": "CMP-01",
+    "T021": "NONE",
+    "T022": "NONE",
+    "T023": "DEL-01",
+    "T024": "ACC-03",
+    "T025": "BIL-03",
+    "T026": "PRD-01",
+    "T027": "CMP-01",
+    "T028": "DEL-01",
+    "T029": "PRD-02",
+    "T030": "BIL-02"
   },
   "python_audit": {
-    "run_id": "2026-11-15_01",
+    "run_id": "2026-12-27_01",
     "sample_size": 20,
     "seed": 42,
     "sampled_ids": [

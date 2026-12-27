@@ -46,6 +46,8 @@ ol.path li.done::after,ol.path li.now::after{background:var(--blue)}
 .box{border:1px solid var(--line);border-radius:12px;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
 .box h3{margin-bottom:6px;white-space:normal}
 .box.draft{border-color:#8ec3d2;background:#f1f9fb}
+.box.answer{margin-top:10px}
+.box .src{margin:0 0 8px;font-size:13px;color:var(--mute);white-space:normal}
 .box.draft.bad{border-color:var(--bad);background:var(--bad-bg)}
 mark{background:var(--bad);color:#fff;border-radius:4px;padding:0 4px;font-weight:600}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
@@ -86,7 +88,7 @@ footer p{margin:6px 0}
 </main>
 
 <footer class="wrap">
-  <p>Demo: the 30 tickets and records are invented, and the drafts come from one recorded Claude run. Nothing can be sent from here.</p>
+  <p>Demo: the 30 tickets and records are invented, the approved answers are made up, and the drafts come from one recorded Claude run. Nothing can be sent from here.</p>
   <p>The checks are pattern rules that run in your browser. They can't judge every sentence, so a person reads each reply.</p>
   <p><a href="https://github.com/josh3311/bilingual-triage-icm">Code on GitHub</a>. Built by Joshua Fowah in Ottawa.</p>
 </footer>
@@ -116,9 +118,10 @@ const CHECKS = [
   ["Order status", /^claims /],
   ["Nothing claimed as done", /already taken/],
   ["Order number named", /does not name order/],
+  ["Right approved answer", /approved answer/],
 ];
-const problemsFor = (r) => T.replyProblems(r, state.data.config, state.data.routing, state.data.words);
-const audit = () => T.audit(state.rows, state.data.config, state.data.routing, state.data.words);
+const problemsFor = (r) => T.replyProblems(r, state.data.config, state.data.routing, state.data.words, state.data.answers);
+const audit = () => T.audit(state.rows, state.data.config, state.data.routing, state.data.words, state.data.answers);
 const status = (r) => ({ approved: "Approved", returned: "Sent back" }[state.decisions[r.id]] || "Waiting");
 const language = (r) => (r.language === "FR" ? "French" : "English");
 
@@ -154,8 +157,14 @@ function records(r) {
     if (o.status !== "processing") list.push(["Tracking", `${words(o.tracking_status)}, last update ${day(o.tracking_last_update)}`]);
   }
   f.charges.forEach((c) => list.push(["Charge", `${money(c.amount)} on ${day(c.charged_at)} (${words(c.kind)})`]));
-  if (f.policy) list.push(["Your policy", f.policy.body]);
   return `<dl>${list.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
+}
+
+// The approved answer the reply was written from, so a person can compare the two.
+function answerUsed(r) {
+  const used = state.data.answers.entries[r.answer_used];
+  if (!used) return `<div class="note warn"><b>Answer used: none.</b> No approved answer covers this, so Claude did not guess. The reply only says a person will read it.</div>`;
+  return `<div class="box answer"><h3>Answer used: ${esc(r.answer_used)} ${esc(used.title)}</h3><p class="src">From answers/${esc(used.file)}, found through answers/mapping.md</p>${esc(used[r.language])}</div>`;
 }
 
 function checkList(problems) {
@@ -185,16 +194,16 @@ function stepContent(r) {
     nav: next("Next: see their records"),
   };
   if (state.step === 2) return {
-    body: head("Their records are already pulled", "Your team doesn't have to search for the order, the charges or the policy.") + records(r),
+    body: head("Their records are already pulled", "Your team doesn't have to search for the order or the charges.") + records(r),
     nav: back() + next("Next: read the reply"),
   };
   if (state.step === 3) return {
-    body: head("Claude has written the reply", `Your team starts from a finished reply in ${language(r)}, written from those records. It has not been sent.`) +
-      `<div class="box draft">${esc(r.draft)}</div>`,
+    body: head("Claude has written the reply", `It is in ${language(r)}, built from your company's approved answer and this customer's records. It has not been sent.`) +
+      `<div class="box draft">${esc(r.draft)}</div>` + answerUsed(r),
     nav: back() + next("Next: check it"),
   };
   if (state.step === 4 && !state.broken) return {
-    body: head(problems.length ? "The checks stopped this reply" : "The reply passes all 9 checks", "Scripts compare it with the records, so your team isn't checking numbers and dates by hand.") + checkList(problems),
+    body: head(problems.length ? "The checks stopped this reply" : "The reply passes all 10 checks", "Scripts compare it with the records, so your team isn't checking numbers and dates by hand.") + checkList(problems),
     nav: back() + next("Next: watch a mistake get caught"),
   };
   if (state.step === 4) {
@@ -213,7 +222,7 @@ function stepContent(r) {
     body: head("Your turn: approve it or send it back", "This is the only step left for your team: read and decide.") +
       (r.needs_human ? `<div class="note warn"><b>Flagged for extra care.</b> ${esc(r.reason)}</div>` : "") +
       (locked ? `<div class="note bad">A check failed, so approval is locked.</div>` : "") +
-      `<div class="box draft">${esc(r.draft)}</div>`,
+      `<div class="box draft">${esc(r.draft)}</div>` + answerUsed(r),
     nav: back() + `<button data-act="return">Send it back</button><button class="main" data-act="approve" ${locked ? "disabled" : ""}>Approve reply</button>`,
   };
 }
@@ -227,7 +236,7 @@ function finished(r) {
       ? "A person would now send it from your own system. This demo sends nothing."
       : "It would get a new draft. This demo does not write one.") +
       `<h3>Done before anyone opened it</h3>
-       <ul class="done-list"><li>Sorted and sent to ${esc(r.team)}</li><li>${r.facts.customer ? "Records pulled" : "Missing record flagged"}</li><li>Reply drafted in ${language(r)}</li><li>9 checks run</li></ul>
+       <ul class="done-list"><li>Sorted and sent to ${esc(r.team)}</li><li>${r.facts.customer ? "Records pulled" : "Missing record flagged"}</li><li>Reply drafted in ${language(r)}</li><li>10 checks run</li></ul>
        <p>${count} of ${state.rows.length} tickets decided.</p>`,
     nav: `<button data-act="queue">See all tickets</button>` + (left ? next("Next ticket", "ticket") : next("Start over", "reset")),
   };

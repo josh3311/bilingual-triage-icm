@@ -1,12 +1,12 @@
 # 04_lookup
 
-Finds the customer, order, charges and policy in the records before a reply is written. No AI.
+Finds the customer, order and charges in the records before a reply is written. No AI.
 
 ## 1. Task
-For each routed ticket, look up the customer, the order it is about, that order's charges, and the one policy article that fits. Save what was found next to the ticket. If there is no customer record, say so and flag the ticket for a person.
+For each routed ticket, look up the customer, the order it is about, and that order's charges. Company wording is not a record: it lives in `answers/` and is read in stage 5. Save what was found next to the ticket. If there is no customer record, say so and flag the ticket for a person.
 
 ## 2. Inputs (what arrives)
-`runs/<run_id>/03_route.json` and the records in `data/records.json` (customers, orders, charges, policy articles). The ticket carries a `customer_id`. An order number written in the ticket text is used first. If the ticket names no order, the customer's most recent order is used for billing, delivery, product and other tickets.
+`runs/<run_id>/03_route.json` and the records in `data/records.json` (customers, orders, charges). The ticket carries a `customer_id`. An order number written in the ticket text is used first. If the ticket names no order, the customer's most recent order is used for billing, delivery, product and other tickets.
 
 ## 3. Skills used
 None. A script does the lookup with a SQLite database built from `data/records.json`. To use a real company database, replace the records file or point `scripts/records.py` at the real tables. The rest of the workspace does not change.
@@ -14,10 +14,10 @@ None. A script does the lookup with a SQLite database built from `data/records.j
 ## 4. Scripts used
 | Script | What it does | Prints |
 |---|---|---|
-| `scripts/lookup_records.py <run_id>` | Looks up each ticket and writes `facts` (customer, order, charges, policy) and `lookup_status` to `04_lookup.json` | One line per ticket: `found`, `partial` or `not_found`, with the order and charge counts |
+| `scripts/lookup_records.py <run_id>` | Looks up each ticket and writes `facts` (customer, order, charges) and `lookup_status` to `04_lookup.json` | One line per ticket: `found`, `partial` or `not_found`, with the order and charge counts |
 | `scripts/count_check.py 04` | Tickets in equals tickets out, and every ticket has a lookup result | `COUNT OK 30 = 30` or `COUNT FAIL` |
 
-`lookup_status` values: `found` (customer and any order needed), `partial` (billing or delivery ticket, customer found, no order), `not_found` (no customer record, so `needs_human` becomes `true`).
+`lookup_status` values: `found` (customer and any order needed), `partial` (billing or delivery ticket, customer found, no order), `not_found` (no customer record, so `needs_human` becomes `true`). `needs_human` also becomes `true` when no approved answer covers the ticket.
 
 ## 5. Done when
 1. `lookup_records.py` ran without error.

@@ -4,7 +4,7 @@ The map of the whole workspace. Read this first, then open only the folder for t
 
 ## 1. What this workspace does
 
-It takes customer support tickets written in English or French and moves them through six stages: intake, classify, route, lookup, reply, audit. The reply is written only from facts found in the company's records. The output is a set of draft replies in the customer's own language, each waiting for a person to approve it. Nothing in this repo can send a message to a customer.
+It takes customer support tickets written in English or French and moves them through six stages: intake, classify, route, lookup, reply, audit. The reply is built from the company's approved answer (`answers/`) and the customer's facts in the records. The output is a set of draft replies in the customer's own language, each waiting for a person to approve it. Nothing in this repo can send a message to a customer.
 
 ## 2. The six stages, in order
 
@@ -13,14 +13,18 @@ It takes customer support tickets written in English or French and moves them th
 | 1 | `01_intake/` | `data/sample_tickets.json` | `runs/<run_id>/01_intake.json` (valid tickets with a language tag) and a list of rejected ids |
 | 2 | `02_classify/` | `01_intake.json` | `02_classify.json` (category, priority, needs_human) |
 | 3 | `03_route/` | `02_classify.json` | `03_route.json` (one team per ticket) |
-| 4 | `04_lookup/` | `03_route.json` and `data/records.json` | `04_lookup.json` (customer, order, charges and policy found for each ticket) |
+| 4 | `04_lookup/` | `03_route.json` and `data/records.json` | `04_lookup.json` (customer, order and charges found for each ticket) |
 | 5 | `05_reply/` | `04_lookup.json` | `05_reply.json` (draft per ticket, status `waiting_for_approval`) |
 | 6 | `06_audit/` | all five files above | `06_audit.json` (PASS or FAIL, with ticket ids) |
 
 After stage 6 the workspace stops. A person approves or returns each draft. Only approved drafts are exported to `runs/<run_id>/outbox.json` by `scripts/export_approved.py`. A person sends them from there.
 
 ## Scripts and tests
-Scripts live in `scripts/` (standard library Python only): `run_intake.py`, `validate_ticket.py`, `detect_language.py`, `check_classification.py`, `route_ticket.py`, `records.py`, `lookup_records.py`, `grounding.py`, `check_reply.py`, `audit_sample.py`, `count_check.py`, `export_approved.py`, `build_site_data.py`. Tests: `python3 -m unittest discover -s tests`. The website in `docs/` runs a JavaScript copy of the checks (`docs/triage.js`) and a test proves it matches the Python.
+Scripts live in `scripts/` (standard library Python only): `run_intake.py`, `validate_ticket.py`, `detect_language.py`, `check_classification.py`, `route_ticket.py`, `records.py`, `lookup_records.py`, `answers.py`, `grounding.py`, `check_reply.py`, `audit_sample.py`, `count_check.py`, `export_approved.py`, `build_site_data.py`. Tests: `python3 -m unittest discover -s tests`. The website in `docs/` runs a JavaScript copy of the checks (`docs/triage.js`) and a test proves it matches the Python.
+
+## Where the approved answers live
+
+`answers/mapping.md` is the table of contents. In stage 5, read it first, then open only the file and answer it names. If no row matches, the ticket goes to a person.
 
 ## 3. The core rule
 
@@ -41,7 +45,8 @@ Scripts count and check. Skills think and write. A person says OK. The AI never 
 - MUST run the stage's scripts and report their PASS or FAIL output as printed. MUST NOT summarize a count from memory.
 - MUST NOT invent a category, priority, team or status that is not in section 4.
 - MUST NOT send, email or post anything. This workspace has no sending tool by design.
-- MUST NOT state a fact in a reply that is not in the lookup facts or the ticket.
+- MUST NOT state a fact in a reply that is not in the lookup facts, the ticket or the approved answer.
+- MUST name the approved answer used, and MUST NOT write an answer when none matches.
 - MUST NOT promise a refund, a date, compensation or a deadline in any reply.
 - MUST NOT use real customer data. `data/sample_tickets.json` is synthetic: 30 tickets, 15 EN and 15 FR.
 - MUST stop after stage 6 and wait for a person.

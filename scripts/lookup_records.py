@@ -1,18 +1,21 @@
 """Stage 04: look up what the records say about each ticket. No AI involved.
 Usage: python scripts/lookup_records.py <run_id>
-Writes runs/<run_id>/04_lookup.json. A ticket with no customer record gets needs_human set to true.
+Writes runs/<run_id>/04_lookup.json. A ticket with no customer record, or with no approved answer to cover it,
+gets needs_human set to true.
 """
 import sys
 
+from answers import expected, load
 from common import load_stage, run_dir, write_json
 from records import build_db, find_facts
 
 
 def lookup_all(items, db):
     out = []
+    book = load()
     for item in items:
         facts = find_facts(item, db)
-        flagged = facts["status"] == "not_found"
+        flagged = facts["status"] == "not_found" or expected({**item, "facts": facts}, book) is None
         out.append({**item, "facts": facts, "lookup_status": facts["status"],
                     "needs_human": True if flagged else item["needs_human"],
                     "status": "looked_up"})
@@ -28,7 +31,7 @@ def main():
     for item in result:
         f = item["facts"]
         order = f["order"]["id"] if f["order"] else "no order"
-        print(f"{item['id']} {item['lookup_status']} customer={'yes' if f['customer'] else 'NO'} order={order} charges={len(f['charges'])} policy={f['policy']['topic'] if f['policy'] else 'none'}")
+        print(f"{item['id']} {item['lookup_status']} customer={'yes' if f['customer'] else 'NO'} order={order} charges={len(f['charges'])}")
     write_json(run_dir(run_id) / "04_lookup.json", result)
     return 0
 

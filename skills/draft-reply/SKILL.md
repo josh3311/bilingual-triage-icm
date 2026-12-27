@@ -1,6 +1,6 @@
 ---
 name: draft-reply
-description: Use in stage 05_reply to write one short, polite DRAFT reply, grounded in the looked up records, to a support ticket in the ticket's own language (English or French). Never sends. Never promises.
+description: Use in stage 05_reply to write one short, polite DRAFT reply, built from the company's approved answer and the looked up records, to a support ticket in the ticket's own language (English or French). Never sends. Never promises.
 ---
 
 # draft-reply
@@ -9,12 +9,21 @@ description: Use in stage 05_reply to write one short, polite DRAFT reply, groun
 It writes one draft reply for one ticket. A person approves it later. The draft is never sent by this skill.
 
 ## Input
-One looked up ticket: `id`, `subject`, `body`, `language`, `category`, `priority`, `team`, `needs_human`, and `facts` with `customer`, `order`, `charges`, `policy` and `lookup_status`.
+One looked up ticket: `id`, `subject`, `body`, `language`, `category`, `priority`, `team`, `needs_human`, and `facts` with `customer`, `order`, `charges` and `lookup_status`. The approved answers are in `answers/`.
 
 ## Output (exactly this JSON, nothing else)
 ```json
-{"id": "T014", "language": "EN", "draft": "Hello, thank you for contacting us. ...", "status": "waiting_for_approval"}
+{"id": "T014", "language": "EN", "answer_used": "DEL-01", "draft": "Hello, thank you for contacting us. ...", "status": "waiting_for_approval"}
 ```
+
+## Read before writing
+1. Open `answers/mapping.md`. It says where each kind of answer lives.
+2. Find the one row that matches what the customer is asking.
+3. Open only that file, and read only that answer.
+4. Put its id in `answer_used`, for example `BIL-01`.
+5. If no row matches, or you can't tell, set `answer_used` to `NONE`, set `needs_human` to `true` and copy the holding note from `mapping.md` word for word. Do not write anything else.
+
+Never write an answer from your own knowledge, and never borrow a nearby answer.
 
 ## Step by step
 1. Look at `language`. Write the whole draft in that language. `EN` means English. `FR` means French.
@@ -29,9 +38,10 @@ One looked up ticket: `id`, `subject`, `body`, `language`, `category`, `priority
 6. Set `status` to `waiting_for_approval`.
 
 ## Use the facts
-- Take every number, date, amount and status from `facts` or from the ticket. Copy them exactly.
+- Take every number, date, amount and status about this customer from `facts` or from the ticket. Copy them exactly.
+- Take the company's rules from the approved answer. Say them in your own clear, simple words.
 - On a billing or delivery ticket with an order on record, name the order number.
-- Use the `policy` text to explain how things work (for example how long a pending charge takes to clear). Do not add rules that are not in it.
+- Use short sentences and everyday words. Do not add rules that are not in the approved answer.
 - Say "in transit", "delivered", "locked" or "not shipped yet" only when the records say so.
 - If `lookup_status` is `not_found`, say you could not match the message to a customer record and that a team member will confirm details.
 - If the records do not answer the question, say a team member will check. Do not fill the gap.
@@ -44,19 +54,19 @@ One looked up ticket: `id`, `subject`, `body`, `language`, `category`, `priority
   - French: "remboursement garanti", "nous garantissons", "dans les 24 heures", "dans les 48 heures", "demain", "nous promettons", "compensation"
 - MUST NOT mention internal words: team names, priority labels, category names.
 - MUST NOT say the message was sent.
-- MUST NOT state any fact that is not in `facts` or the ticket (`scripts/grounding.py` checks this).
+- MUST NOT state any fact that is not in `facts`, the ticket or the approved answer (`scripts/grounding.py` checks this).
 - If `needs_human` is `true`, say that a team member will review it personally.
 
 ## Examples
 
 English ticket about a late package:
 ```json
-{"id": "T014", "language": "EN", "draft": "Hello, thank you for contacting us. Our records show order 7011 shipped on October 20 and that its tracking has not been updated since October 24. A member of our team will follow up with you about the next step. Kind regards, Customer Care Team", "status": "waiting_for_approval"}
+{"id": "T005", "language": "EN", "answer_used": "DEL-01", "draft": "Hello, thank you for contacting us. Order 7011 shipped on October 20 and its tracking has not changed since October 24. When a package has not arrived 14 days after shipping, we ask the carrier to trace it, and yours is past that point. A member of our team will follow up with you. Kind regards, Customer Care Team", "status": "waiting_for_approval"}
 ```
 
 French ticket about a double charge:
 ```json
-{"id": "T003", "language": "FR", "draft": "Bonjour, merci de nous avoir écrit. Notre dossier montre deux paiements de 112,30 dollars pour la commande 8812, tous deux datés du 3 novembre. Un membre de notre équipe comparera les relevés et vous répondra. Cordialement, L'équipe du service à la clientèle", "status": "waiting_for_approval"}
+{"id": "T016", "language": "FR", "answer_used": "BIL-01", "draft": "Bonjour, merci de nous avoir écrit. Nous voyons deux paiements de 112,30 dollars pour la commande 8812, tous deux le 3 novembre. Notre équipe comparera les deux prélèvements et vous répondra. Un prélèvement en attente peut prendre 3 jours ouvrables à disparaître. Cordialement, L'équipe du service à la clientèle", "status": "waiting_for_approval"}
 ```
 
 ## You know it worked when

@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import answers  # noqa: E402
 import audit_sample  # noqa: E402
 import check_classification  # noqa: E402
 import check_reply  # noqa: E402
@@ -21,7 +22,7 @@ from detect_language import detect  # noqa: E402
 from route_ticket import route_all  # noqa: E402
 from validate_ticket import validate_all  # noqa: E402
 
-RUN = "2026-11-15_01"
+RUN = "2026-12-27_01"
 CFG = config()
 TABLE = routing()
 
@@ -129,33 +130,90 @@ class TestLookup(unittest.TestCase):
     def facts(self, ticket_id):
         return records.find_facts(self.routed[ticket_id], self.db)
 
+    def wanted(self, ticket_id):
+        found = answers.expected({**self.routed[ticket_id], "facts": self.facts(ticket_id)})
+        return found["id"] if found else answers.NONE
+
     def test_named_order_is_found_with_its_two_equal_payments(self):
         f = self.facts("T001")
         self.assertEqual((f["status"], f["order"]["id"], len(f["charges"])), ("found", 5521, 2))
-        self.assertEqual(f["policy"]["topic"], "double_charge")
+        self.assertEqual(self.wanted("T001"), "BIL-01")
 
     def test_a_locked_account_is_read_from_the_records(self):
         f = self.facts("T003")
         self.assertEqual((f["customer"]["account_status"], f["customer"]["locked_since"]), ("locked", "2026-11-02"))
-        self.assertEqual(f["policy"]["topic"], "locked_account")
+        self.assertEqual(self.wanted("T003"), "ACC-01")
 
     def test_unknown_customer_is_not_found_and_flagged_for_a_person(self):
         self.assertEqual(self.facts("T026")["status"], "not_found")
         out = lookup_records.lookup_all([self.routed["T026"]], self.db)
         self.assertTrue(out[0]["needs_human"])
 
-    def test_policy_comes_in_the_ticket_language(self):
-        self.assertTrue(self.facts("T002")["policy"]["id"].endswith("_FR"))
-        self.assertTrue(self.facts("T005")["policy"]["id"].endswith("_EN"))
-
-    def test_every_ticket_gets_a_policy_except_none_missing(self):
-        for ticket_id in self.routed:
-            self.assertIsNotNone(self.facts(ticket_id)["policy"], ticket_id)
-
     def test_customers_only_see_their_own_orders(self):
         item = {**self.routed["T001"], "customer_id": "C002"}
         f = records.find_facts(item, self.db)
         self.assertNotEqual(f["order"]["id"], 5521)
+
+
+class TestApprovedAnswers(unittest.TestCase):
+    def setUp(self):
+        self.book = answers.load()
+        self.items = {i["id"]: copy.deepcopy(i) for i in reply_items()}
+
+    def check(self, ticket_id):
+        return " ".join(check_reply.problems(self.items[ticket_id], CFG))
+
+    def test_every_mapped_answer_exists_in_its_file_in_both_languages(self):
+        mapped = {m["answer"] for m in self.book["mapping"].values()} - {answers.NONE}
+        self.assertEqual(mapped, set(self.book["entries"]))
+        for topic, row in self.book["mapping"].items():
+            if row["answer"] != answers.NONE:
+                entry = self.book["entries"][row["answer"]]
+                self.assertEqual(entry["file"], row["file"], topic)
+                self.assertTrue(entry["EN"] and entry["FR"], row["answer"])
+        self.assertTrue(self.book["holding"]["EN"] and self.book["holding"]["FR"])
+
+    def test_every_topic_the_script_can_pick_is_in_the_mapping(self):
+        source = (ROOT / "scripts" / "answers.py").read_text(encoding="utf-8")
+        body = source[source.index("def pick_topic"):source.index("def expected")]
+        import re
+        topics = set(re.findall(r'"([a-z]+_[a-z_]+|receipt|complaint|general)"', body))
+        topics -= {"account_access", "account_status", "product_issue"}  # categories and record fields, not topics
+        self.assertEqual(topics, set(self.book["mapping"]))
+
+    def test_no_approved_answer_contains_a_banned_promise(self):
+        for answer_id, entry in self.book["entries"].items():
+            for language in ("EN", "FR"):
+                self.assertEqual(check_reply.banned_hits(entry[language], CFG), [], answer_id)
+
+    def test_a_reply_that_names_no_answer_fails(self):
+        del self.items["T001"]["answer_used"]
+        self.assertIn("no approved answer named", self.check("T001"))
+
+    def test_a_reply_that_names_the_wrong_answer_fails(self):
+        self.items["T001"]["answer_used"] = "DEL-01"
+        self.assertIn("wrong approved answer: DEL-01, this ticket needs BIL-01", self.check("T001"))
+
+    def test_a_reply_that_names_a_made_up_answer_fails(self):
+        self.items["T001"]["answer_used"] = "BIL-99"
+        self.assertIn("does not exist", self.check("T001"))
+
+    def test_no_match_goes_to_a_person_with_the_holding_note(self):
+        for ticket_id in ("T021", "T022"):
+            item = self.items[ticket_id]
+            self.assertEqual((item["answer_used"], item["needs_human"]), (answers.NONE, True))
+            self.assertEqual(self.check(ticket_id), "")
+        self.items["T022"]["draft"] = "Bonjour, merci de nous avoir écrit. Votre dossier est réglé. Cordialement, L'équipe"
+        self.assertIn("holding note", self.check("T022"))
+        self.items["T021"]["needs_human"] = False
+        self.assertIn("must go to a person", self.check("T021"))
+
+    def test_audit_check_9_fails_on_a_wrong_answer(self):
+        items = list(self.items.values())
+        target = audit_sample.audit(items, CFG, TABLE)["sampled_ids"][0]
+        self.items[target]["answer_used"] = "BIL-99"
+        result = audit_sample.audit(items, CFG, TABLE)
+        self.assertEqual(next(r for r in result["results"] if not r["passed"])["failed_checks"], [9])
 
 
 class TestGrounding(unittest.TestCase):
@@ -276,3 +334,6 @@ class TestJavaScriptParity(unittest.TestCase):
         _, rejected = validate_all(load_json(ROOT / "tests" / "bad_tickets.json"))
         self.assertEqual([r for r in js["bad_ticket_reasons"] if r], [r["reason"] for r in rejected])
         self.assertEqual(js["random"], [0.601104, 0.448291, 0.852466])
+        changes = [("T001", {"answer_used": ""}), ("T001", {"answer_used": "DEL-01"}), ("T001", {"answer_used": "BIL-99"}),
+                   ("T022", {"draft": "Bonjour. Nous allons vous rembourser. Cordialement."})]
+        self.assertEqual(js["answer_caught"], [answers.problems({**by_id[i], **change}) for i, change in changes])

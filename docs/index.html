@@ -60,6 +60,12 @@ ol.reply li.bad .proof,ol.reply li.bad .proof b{color:var(--bad);font-weight:600
 .note{font-size:15px;padding:10px 14px;border-radius:10px;margin:12px 0}
 .note.warn{background:var(--warn-bg);color:var(--warn)}
 .fine{font-size:14px;color:var(--mute);margin:0 0 12px}
+textarea{display:block;width:100%;font:16px/1.5 "Plex",system-ui,sans-serif;color:var(--text);background:var(--panel);border:2px solid var(--blue);border-radius:12px;padding:12px 14px;resize:vertical}
+.tries{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.tries button{border-radius:12px;text-align:left}
+#result{margin-top:10px;scroll-margin-bottom:96px}
+#result .locked,#result .open{margin:0 0 8px}
+.open{background:var(--ok-bg);color:var(--ok);border-radius:10px;padding:10px 14px;font-weight:600}
 .nav{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);border-radius:0 0 16px 16px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .filters{display:flex;flex-wrap:wrap;gap:6px;padding:14px 14px 10px}
 .row{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 18px;font-weight:400}
@@ -89,27 +95,81 @@ footer p{margin:6px 0}
 <script>
 "use strict";
 const T = window.Triage;
-const state = { data: null, rows: [], id: "T001", view: "guide", step: 1, filter: "all", decisions: {} };
+const state = { data: null, rows: [], id: "T001", view: "guide", step: 1, edit: null, filter: "all", decisions: {} };
 const app = document.getElementById("app");
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const day = (iso) => { const [, m, d] = String(iso).split("-").map(Number); return `${MONTHS[m - 1]} ${d}`; };
 const words = (s) => s.replace(/_/g, " ");
 const row = () => state.rows.find((r) => r.id === state.id);
-const PATH = ["Question", "Proof", "No proof", "Decide"];
+const PATH = ["Question", "Proof", "Break it", "Decide"];
 const FILTERS = [["all", "All"], ["EN", "English"], ["FR", "French"], ["human", "Needs a person"]];
-// The example of an unsupported sentence. We wrote it, not Claude.
-const MADE_UP = { EN: "We will add a credit to your account.", FR: "Nous ajouterons un crédit à votre compte." };
+// The one-tap example of a made-up sentence. We wrote it, not Claude.
+const MADE_UP = { EN: "You'll get a $50 refund tomorrow.", FR: "Vous recevrez un remboursement de 50 $ demain." };
 const problemsFor = (r) => T.replyProblems(r, state.data.config, state.data.routing, state.data.words, state.data.answers);
 const audit = () => T.audit(state.rows, state.data.config, state.data.routing, state.data.words, state.data.answers);
 const status = (r) => ({ approved: "Approved", returned: "Sent back" }[state.decisions[r.id]] || "Waiting");
 const language = (r) => (r.language === "FR" ? "French" : "English");
 
-// Swap the last real sentence before the sign-off for one that nothing supports.
+// The reply as the visitor left it. Extra spaces and line breaks don't count as a change.
+const edited = (r) => (state.edit === null ? r : Object.assign({}, r, { draft: state.edit.replace(/\s+/g, " ").trim() }));
+
+// Put the made-up sentence before the sign-off. A full reply (5 sentences) swaps out its last real one.
 function withMadeUp(r) {
   const sentences = T.splitSentences(r.draft);
-  sentences[sentences.length - 2] = MADE_UP[r.language];
-  return Object.assign({}, r, { draft: sentences.join(" ") });
+  sentences.splice(sentences.length - (sentences.length < 5 ? 1 : 2), sentences.length < 5 ? 0 : 1, MADE_UP[r.language]);
+  return sentences.join(" ");
+}
+
+// A sign-off has no full stop, so text typed after it joins it. Show only what was added.
+function added(sentence) {
+  const signOff = state.data.answers.plain.find((line) => sentence.startsWith(line + " "));
+  return signOff ? sentence.slice(signOff.length + 1) : sentence;
+}
+
+// Why one sentence is blocked, in plain words. Every reason comes from the checks in triage.js.
+function reasons(r, sentence) {
+  const alone = Object.assign({}, r, { draft: sentence });
+  const problems = T.groundingProblems(alone, state.data.answers);
+  const values = (kind) => problems.filter((p) => p.startsWith(kind + " not in")).flatMap((p) => p.split(": ")[1].split(", "));
+  const found = [];
+  // A figure reported both as a number and as an amount is said once, as an amount.
+  const amounts = values("amount");
+  const numbers = values("number").filter((n) => !amounts.includes(n));
+  if (numbers.length) found.push(`Not in the records or the customer's message: ${numbers.join(", ")}.`);
+  if (amounts.length) found.push(`The amount ${amounts.join(", ")} is not in the records or the customer's message.`);
+  if (values("date").length) found.push("This date is not in the records or the customer's message.");
+  if (problems.some((p) => p.startsWith("says an action"))) found.push("It says something was already done.");
+  if (problems.some((p) => p.startsWith("claims"))) found.push("The records don't show what it claims.");
+  const banned = T.bannedHits(sentence, state.data.config);
+  if (banned.length) found.push(`It makes a promise that replies may not make (“${banned.join("”, “")}”).`);
+  if (T.internalWords(sentence, state.data.routing).length) found.push("It shows an internal team name or label.");
+  return found.length ? found : ["Nothing in the records or the approved answer backs it."];
+}
+
+// Problems with the reply as a whole, not with one sentence.
+function wholeReply(r) {
+  return problemsFor(r).map((p) => {
+    if (p === "draft is empty") return "The reply is empty.";
+    if (/^draft has \d+ sentences/.test(p)) return "A reply must be 3 to 5 sentences.";
+    if (p.startsWith("draft language")) return `The reply must stay in ${language(r)}.`;
+    if (p.startsWith("draft does not name order")) return "It no longer names the order number.";
+    if (p.startsWith("no approved answer covers this, so the reply")) return "No approved answer fits, so only the holding note can be sent.";
+    return null;
+  }).filter(Boolean);
+}
+
+function checkView(r) {
+  const now = edited(r);
+  const rows = T.receiptRows(now, state.data.answers);
+  const bad = rows.filter((row) => row.problem || T.bannedHits(row.sentence, state.data.config).length);
+  const whole = wholeReply(now);
+  if (!problemsFor(now).length) return `<div class="open">${state.edit === null || now.draft === r.draft ? "All sentences have proof. Change something." : "Nothing caught. Sending is still open."}</div>`;
+  const kept = rows.filter((row) => !row.plain && !bad.includes(row)).length;
+  return `<div class="locked">Sending is locked</div>
+    <ol class="reply">${bad.map((row) => `<li class="bad"><p>${esc(added(row.sentence))}</p><p class="proof">✕ ${esc(reasons(r, added(row.sentence)).join(" "))}</p></li>`).join("")}
+    ${whole.map((text) => `<li class="bad"><p class="proof">✕ ${esc(text)}</p></li>`).join("")}</ol>` +
+    (kept ? `<p class="fine">${kept} other ${kept === 1 ? "sentence still has" : "sentences still have"} proof.</p>` : "");
 }
 
 // One short line saying where a sentence came from.
@@ -136,7 +196,7 @@ function replyView(r) {
     const proof = row.problem
       ? `<b>✕ No proof</b>`
       : `<b>✓</b> From ${esc(proofLine(row.proof))}`;
-    return `<li class="${row.problem ? "bad" : ""}"><p>${esc(row.sentence)}</p><p class="proof">${proof}</p></li>`;
+    return `<li class="${row.problem ? "bad" : ""}"><p>${esc(row.problem ? added(row.sentence) : row.sentence)}</p><p class="proof">${proof}</p></li>`;
   }).join("")}</ol>`;
 }
 
@@ -166,19 +226,25 @@ function stepContent(r) {
         none ? "The AI does not guess. It only says someone will read the message." : "") +
         replyView(r) +
         `<p class="fine">The check matches numbers and dates to the source. You judge the meaning.</p>`,
-      nav: back() + next("Now add a made-up sentence"),
+      nav: back() + next("Now try to break it"),
     };
   }
   if (state.step === 3) return {
-    body: head("No proof, can't send", "We added this one, not the AI.") +
-      replyView(withMadeUp(r)) + `<div class="locked">Sending is locked</div>`,
-    nav: back() + next("Remove it"),
+    body: head("Try to break it", "Change the reply below. Add anything you like.") +
+      `<div class="tries"><button data-act="madeup">Add “${esc(MADE_UP[r.language])}”</button><button data-act="undo">Reset</button></div>
+       <textarea id="draft" aria-label="Drafted reply, editable" rows="7" maxlength="1500" spellcheck="false">${esc(state.edit === null ? r.draft : state.edit)}</textarea>
+       <div id="result" aria-live="polite">${checkView(r)}</div>
+       <p class="fine">Claude wrote the draft in a recorded run. These checks run now, on your device, on what you type. They can't judge meaning, so any new or changed sentence is blocked, even a true one.</p>`,
+    nav: back() + next("Go to decide"),
   };
-  const locked = problemsFor(r).length > 0 || audit().verdict !== "PASS";
+  const now = edited(r);
+  const broken = problemsFor(now).length > 0;
+  const locked = broken || audit().verdict !== "PASS";
   return {
-    body: head(locked ? "A check failed" : "All green. You decide.") +
+    body: head(broken ? "Sending is locked" : locked ? "A check failed" : "All green. You decide.",
+      broken ? "Your change has no proof. Go back and tap Reset." : "") +
       (r.needs_human ? `<div class="note warn"><b>Take extra care.</b> ${esc(r.reason)}</div>` : "") +
-      replyView(r),
+      replyView(now),
     nav: back() + `<button data-act="return">Send it back</button><button class="main" data-act="approve" ${locked ? "disabled" : ""}>Approve reply</button>`,
   };
 }
@@ -216,7 +282,7 @@ function render() {
     ${path(state.step, done)}<div class="step">${content.body}</div><div class="nav">${content.nav}</div>`;
 }
 
-function open(id) { state.id = id; state.view = "guide"; state.step = 1; }
+function open(id) { state.id = id; state.view = "guide"; state.step = 1; state.edit = null; }
 function nextWaiting() {
   const at = state.rows.findIndex((r) => r.id === state.id);
   const order = state.rows.slice(at + 1).concat(state.rows.slice(0, at + 1));
@@ -227,6 +293,8 @@ function nextWaiting() {
 const ACTIONS = {
   next() { state.step++; },
   back() { state.step--; },
+  madeup() { const r = row(); state.edit = withMadeUp(r); },
+  undo() { state.edit = null; },
   approve() { state.decisions[state.id] = "approved"; },
   return() { state.decisions[state.id] = "returned"; },
   ticket: nextWaiting,
@@ -242,10 +310,23 @@ app.addEventListener("click", (e) => {
   if (filter) state.filter = filter;
   if (act) ACTIONS[act]();
   render();
+  // Stay on the box after the example or Reset, and bring the result into view.
+  if (act === "madeup" || act === "undo") {
+    app.querySelector(`[data-act="${act}"]`).focus({ preventScroll: true });
+    if (act === "madeup") document.getElementById("result").scrollIntoView({ block: "nearest" });
+    return;
+  }
   if (filter) return app.querySelector(`[data-filter="${filter}"]`).focus({ preventScroll: true });
   const title = app.querySelector("h2");
   if (title) title.focus({ preventScroll: true });
   if (app.getBoundingClientRect().top < 0) app.scrollIntoView();
+});
+
+// Check as the visitor types. Only the result is redrawn, so the cursor stays put.
+app.addEventListener("input", (e) => {
+  if (e.target.id !== "draft") return;
+  state.edit = e.target.value;
+  document.getElementById("result").innerHTML = checkView(row());
 });
 
 fetch("data/run.json")

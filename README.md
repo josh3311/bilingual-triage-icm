@@ -8,6 +8,10 @@
 
 A support team wants AI help with replies, but cannot let it make up an order status, a date or a refund. Here Claude writes from the company's approved answers and the customer's records, scripts check the draft, and a person decides. Nothing in this project can send a message.
 
+## Try to break it
+
+In the live demo, step 3 lets you edit the drafted reply. The checks in `docs/triage.js` run in your browser as you type: add "You'll get a $50 refund tomorrow" and that sentence turns red with the reason, and approval locks. The drafts come from a recorded run; only the checks are live. Any new or changed sentence is blocked because it has no recorded proof, so a true sentence you type is blocked too. The checks cannot judge meaning.
+
 ## How it works
 
 | Step | Folder | Who does it | What happens |

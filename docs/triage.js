@@ -285,6 +285,68 @@
     return found;
   }
 
+  // ---- scripts/receipt.py: every sentence names where it came from ------------------------------
+  function splitSentences(text) {
+    return (text || "").trim().split(/(?<=[.!?])\s+/).filter(Boolean);
+  }
+
+  function money(amount) {
+    return Number(amount).toFixed(2) + " dollars";
+  }
+
+  function proofSources(item, book) {
+    const facts = item.facts || {};
+    const c = facts.customer, o = facts.order;
+    const out = {};
+    if (!c) out["customer.none"] = "no customer record matches " + item.customer_id;
+    else if (c.locked_since) out["customer.locked_since"] = "account locked since " + c.locked_since;
+    if (o) {
+      out["order.id"] = "order " + o.id;
+      out["order.status"] = "order status: " + o.status;
+      if (o.shipped_at) out["order.shipped_at"] = "shipped " + o.shipped_at;
+      if (o.tracking_last_update) {
+        out["order.tracking_status"] = "tracking: " + o.tracking_status.replace(/_/g, " ");
+        out["order.tracking_last_update"] = "tracking last updated " + o.tracking_last_update;
+      }
+    }
+    (facts.charges || []).forEach((ch, i) => {
+      out["charge." + (i + 1)] = ch.kind.replace(/_/g, " ") + " of " + money(ch.amount) + " on " + ch.charged_at + ", " + ch.description;
+    });
+    out.ticket = (item.subject || "") + ". " + (item.body || "");
+    const language = item.language || "EN";
+    const answer = expectedAnswer(item, book);
+    if (answer) splitSentences(answer.text).forEach((s, i) => (out[answer.id + "." + (i + 1)] = s));
+    else out.HOLD = splitSentences(book.holding[language])[1];
+    Object.keys(book.standard).forEach((ref) => (out[ref] = book.standard[ref][language]));
+    return out;
+  }
+
+  function receiptRows(item, book) {
+    const available = proofSources(item, book);
+    const claimed = {};
+    (item.receipt || []).forEach((e) => (claimed[e.sentence] = e.proof));
+    return splitSentences(item.draft).map((sentence) => {
+      const row = { sentence: sentence, plain: book.plain.includes(sentence), proof: [], problem: null };
+      const refs = claimed[sentence] || [];
+      if (row.plain) return row;
+      const unknown = refs.filter((ref) => !(ref in available));
+      row.proof = refs.filter((ref) => ref in available).map((ref) => ({ ref: ref, text: available[ref] }));
+      const cited = row.proof.map((p) => p.text).join(" ");
+      const missing = (find) => {
+        const have = new Set(find(cited));
+        return Array.from(find(sentence)).some((x) => !have.has(x));
+      };
+      if (!refs.length) row.problem = "no proof for: " + sentence;
+      else if (unknown.length) row.problem = "proof not found for this ticket: " + unknown.join(", ");
+      else if (missing(numbersIn) || missing(datesIn) || missing(amountsIn)) row.problem = "number or date not in its proof: " + sentence;
+      return row;
+    });
+  }
+
+  function receiptProblems(item, book) {
+    return receiptRows(item, book).filter((r) => r.problem).map((r) => r.problem);
+  }
+
   function replyProblems(item, cfg, table, words, book) {
     const draft = item.draft;
     if (typeof draft !== "string" || draft.trim() === "") return ["draft is empty"];
@@ -300,6 +362,7 @@
     if (leaked.length) found.push("internal words in draft: " + leaked.join(", "));
     answerProblems(item, book).forEach((p) => found.push(p));
     groundingProblems(item, book).forEach((p) => found.push(p));
+    receiptProblems(item, book).forEach((p) => found.push(p));
     if (item.status !== "waiting_for_approval") found.push("status must be waiting_for_approval");
     return found;
   }
@@ -315,8 +378,9 @@
     7: "status is waiting_for_approval",
     8: "every fact in the draft matches the records",
     9: "the draft names the right approved answer",
+    10: "every sentence has its proof",
   };
-  const STAGE_FOR_CHECK = { 1: "01_intake", 2: "02_classify", 3: "02_classify", 4: "03_route", 5: "05_reply", 6: "05_reply", 7: "05_reply", 8: "05_reply", 9: "05_reply" };
+  const STAGE_FOR_CHECK = { 1: "01_intake", 2: "02_classify", 3: "02_classify", 4: "03_route", 5: "05_reply", 6: "05_reply", 7: "05_reply", 8: "05_reply", 9: "05_reply", 10: "05_reply" };
 
   function failedChecks(t, cfg, table, words, book) {
     const failed = [];
@@ -330,6 +394,7 @@
     if (t.status !== "waiting_for_approval") failed.push(7);
     if (groundingProblems(t, book).length) failed.push(8);
     if (answerProblems(t, book).length) failed.push(9);
+    if (receiptProblems(t, book).length) failed.push(10);
     return failed;
   }
 
@@ -386,6 +451,7 @@
         urgent: routed ? routed.urgent : false,
         draft: data.replies[ticket.id],
         answer_used: data.answer_used[ticket.id],
+        receipt: data.receipts[ticket.id],
         draft_language: lang.language,
         status: "waiting_for_approval",
       });
@@ -395,7 +461,7 @@
 
   return {
     mulberry32, seededSample, score, detect, validate, classificationProblems, route,
-    sentenceCount, bannedHits, internalWords, pickTopic, findFacts, expectedAnswer, answerProblems, groundingProblems, replyProblems, failedChecks, audit, buildRows,
+    sentenceCount, bannedHits, internalWords, pickTopic, findFacts, expectedAnswer, answerProblems, groundingProblems, splitSentences, proofSources, receiptRows, receiptProblems, replyProblems, failedChecks, audit, buildRows,
     CHECK_NAMES, STAGE_FOR_CHECK,
   };
 });

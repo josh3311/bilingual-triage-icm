@@ -55,7 +55,29 @@
     "lookup_status": "found",
     "draft": "Hello, thank you for contacting us. We can see two payments of 64.50 dollars for order 5521, both on November 1. Our team will compare the two charges and get back to you. A pending charge can take 3 business days to clear. Kind regards, Customer Care Team",
     "answer_used": "BIL-01",
-    "draft_language": "EN"
+    "draft_language": "EN",
+    "receipt": [
+      {
+        "sentence": "We can see two payments of 64.50 dollars for order 5521, both on November 1.",
+        "proof": [
+          "charge.1",
+          "charge.2",
+          "order.id"
+        ]
+      },
+      {
+        "sentence": "Our team will compare the two charges and get back to you.",
+        "proof": [
+          "BIL-01.1"
+        ]
+      },
+      {
+        "sentence": "A pending charge can take 3 business days to clear.",
+        "proof": [
+          "BIL-01.2"
+        ]
+      }
+    ]
   },
   {
     "id": "T002",
@@ -106,7 +128,29 @@
     "lookup_status": "found",
     "draft": "Bonjour, merci de nous avoir écrit. Votre commande 7340 a été expédiée le 30 octobre et le suivi indique qu'elle est toujours en transit. Le suivi peut prendre jusqu'à 2 jours ouvrables pour se mettre à jour. Un membre de notre équipe vérifiera votre colis et reviendra vers vous. Cordialement, L'équipe du service à la clientèle",
     "answer_used": "DEL-01",
-    "draft_language": "FR"
+    "draft_language": "FR",
+    "receipt": [
+      {
+        "sentence": "Votre commande 7340 a été expédiée le 30 octobre et le suivi indique qu'elle est toujours en transit.",
+        "proof": [
+          "order.id",
+          "order.shipped_at",
+          "order.tracking_status"
+        ]
+      },
+      {
+        "sentence": "Le suivi peut prendre jusqu'à 2 jours ouvrables pour se mettre à jour.",
+        "proof": [
+          "DEL-01.1"
+        ]
+      },
+      {
+        "sentence": "Un membre de notre équipe vérifiera votre colis et reviendra vers vous.",
+        "proof": [
+          "STD-NEXT"
+        ]
+      }
+    ]
   },
   {
     "id": "T003",
@@ -138,7 +182,28 @@
     "lookup_status": "found",
     "draft": "Hello, thank you for contacting us. Your account is locked since November 2, because an account locks after 5 failed login attempts. Our team will first confirm who you are, then unlock it. We will contact you with the next step. Kind regards, Customer Care Team",
     "answer_used": "ACC-01",
-    "draft_language": "EN"
+    "draft_language": "EN",
+    "receipt": [
+      {
+        "sentence": "Your account is locked since November 2, because an account locks after 5 failed login attempts.",
+        "proof": [
+          "customer.locked_since",
+          "ACC-01.1"
+        ]
+      },
+      {
+        "sentence": "Our team will first confirm who you are, then unlock it.",
+        "proof": [
+          "ACC-01.2"
+        ]
+      },
+      {
+        "sentence": "We will contact you with the next step.",
+        "proof": [
+          "STD-NEXT"
+        ]
+      }
+    ]
   },
   {
     "id": "T004",
@@ -196,7 +261,29 @@
     "lookup_status": "found",
     "draft": "Bonjour, merci de nous avoir écrit. Pour la commande 6650, nous voyons un paiement de 54,00 dollars et des frais de service de 6,50 dollars, datés du 2 novembre. Une facture peut comprendre des frais en plus de la commande. Un membre de notre équipe vous expliquera chaque ligne. Cordialement, L'équipe du service à la clientèle",
     "answer_used": "BIL-02",
-    "draft_language": "FR"
+    "draft_language": "FR",
+    "receipt": [
+      {
+        "sentence": "Pour la commande 6650, nous voyons un paiement de 54,00 dollars et des frais de service de 6,50 dollars, datés du 2 novembre.",
+        "proof": [
+          "order.id",
+          "charge.1",
+          "charge.2"
+        ]
+      },
+      {
+        "sentence": "Une facture peut comprendre des frais en plus de la commande.",
+        "proof": [
+          "BIL-02.1"
+        ]
+      },
+      {
+        "sentence": "Un membre de notre équipe vous expliquera chaque ligne.",
+        "proof": [
+          "BIL-02.2"
+        ]
+      }
+    ]
   },
   {
     "id": "T005",
@@ -239,7 +326,31 @@
     "lookup_status": "found",
     "draft": "Hello, thank you for contacting us. Order 7011 shipped on October 20 and its tracking has not changed since October 24. When a package has not arrived 14 days after shipping, we ask the carrier to trace it, and yours is past that point. A member of our team will follow up with you. Kind regards, Customer Care Team",
     "answer_used": "DEL-01",
-    "draft_language": "EN"
+    "draft_language": "EN",
+    "receipt": [
+      {
+        "sentence": "Order 7011 shipped on October 20 and its tracking has not changed since October 24.",
+        "proof": [
+          "order.id",
+          "order.shipped_at",
+          "order.tracking_last_update"
+        ]
+      },
+      {
+        "sentence": "When a package has not arrived 14 days after shipping, we ask the carrier to trace it, and yours is past that point.",
+        "proof": [
+          "DEL-01.2",
+          "order.shipped_at",
+          "ticket"
+        ]
+      },
+      {
+        "sentence": "A member of our team will follow up with you.",
+        "proof": [
+          "STD-NEXT"
+        ]
+      }
+    ]
   },
   {
     "id": "T006",
@@ -282,7 +393,29 @@
     "lookup_status": "found",
     "draft": "Bonjour, merci de nous avoir écrit. Nous sommes désolés que votre appareil ne s'allume pas. La commande 7120 a été livrée le 3 novembre. Notre équipe examinera le problème et pourrait vous demander des photos. Cordialement, L'équipe du service à la clientèle",
     "answer_used": "PRD-01",
-    "draft_language": "FR"
+    "draft_language": "FR",
+    "receipt": [
+      {
+        "sentence": "Nous sommes désolés que votre appareil ne s'allume pas.",
+        "proof": [
+          "ticket"
+        ]
+      },
+      {
+        "sentence": "La commande 7120 a été livrée le 3 novembre.",
+        "proof": [
+          "order.id",
+          "order.status",
+          "order.tracking_last_update"
+        ]
+      },
+      {
+        "sentence": "Notre équipe examinera le problème et pourrait vous demander des photos.",
+        "proof": [
+          "PRD-01.1"
+        ]
+      }
+    ]
   },
   {
     "id": "T007",
@@ -314,7 +447,27 @@
     "lookup_status": "found",
     "draft": "Hello, thank you for contacting us. We are sorry that you waited 40 minutes on the phone and did not get help. A team lead reviews each service complaint and may listen to the call recording. A member of our team will follow up with you. Kind regards, Customer Care Team",
     "answer_used": "CMP-01",
-    "draft_language": "EN"
+    "draft_language": "EN",
+    "receipt": [
+      {
+        "sentence": "We are sorry that you waited 40 minutes on the phone and did not get help.",
+        "proof": [
+          "ticket"
+        ]
+      },
+      {
+        "sentence": "A team lead reviews each service complaint and may listen to the call recording.",
+        "proof": [
+          "CMP-01.2"
+        ]
+      },
+      {
+        "sentence": "A member of our team will follow up with you.",
+        "proof": [
+          "STD-NEXT"
+        ]
+      }
+    ]
   },
   {
     "id": "T008",
@@ -346,7 +499,28 @@
     "lookup_status": "found",
     "draft": "Bonjour, merci de nous avoir écrit. Votre compte est bloqué depuis le 5 novembre, car un compte se bloque après 5 tentatives de connexion échouées. Notre équipe confirmera d'abord votre identité, puis le débloquera. Nous vous contacterons pour la prochaine étape. Cordialement, L'équipe du service à la clientèle",
     "answer_used": "ACC-01",
-    "draft_language": "FR"
+    "draft_language": "FR",
+    "receipt": [
+      {
+        "sentence": "Votre compte est bloqué depuis le 5 novembre, car un compte se bloque après 5 tentatives de connexion échouées.",
+        "proof": [
+          "customer.locked_since",
+          "ACC-01.1"
+        ]
+      },
+      {
+        "sentence": "Notre équipe confirmera d'abord votre identité, puis le débloquera.",
+        "proof": [
+          "ACC-01.2"
+        ]
+      },
+      {
+        "sentence": "Nous vous contacterons pour la prochaine étape.",
+        "proof": [
+          "STD-NEXT"
+        ]
+      }
+    ]
   },
   {
     "id": "T009",
@@ -389,7 +563,30 @@
     "lookup_status": "found",
     "draft": "Hello, thank you for contacting us. We are sorry that your item arrived cracked. Order 7203 was delivered on November 5. Our team will review it, so please keep your photos handy. Kind regards, Customer Care Team",
     "answer_used": "PRD-01",
-    "draft_language": "EN"
+    "draft_language": "EN",
+    "receipt": [
+      {
+        "sentence": "We are sorry that your item arrived cracked.",
+        "proof": [
+          "ticket"
+        ]
+      },
+      {
+        "sentence": "Order 7203 was delivered on November 5.",
+        "proof": [
+          "order.id",
+          "order.status",
+          "order.tracking_last_update"
+        ]
+      },
+      {
+        "sentence": "Our team will review it, so please keep your photos handy.",
+        "proof": [
+          "PRD-01.1",
+          "ticket"
+        ]
+      }
+    ]
   },
   {
     "id": "T010",
@@ -421,7 +618,27 @@
     "lookup_status": "found",
     "draft": "Bonjour, merci de nous avoir écrit. Nous livrons du lundi au samedi. Il n'y a pas de livraison le dimanche. Vous pouvez nous écrire si vous avez une autre question. Cordialement, L'équipe du service à la clientèle",
     "answer_used": "DEL-03",
-    "draft_language": "FR"
+    "draft_language": "FR",
+    "receipt": [
+      {
+        "sentence": "Nous livrons du lundi au samedi.",
+        "proof": [
+          "DEL-03.1"
+        ]
+      },
+      {
+        "sentence": "Il n'y a pas de livraison le dimanche.",
+        "proof": [
+          "DEL-03.2"
+        ]
+      },
+      {
+        "sentence": "Vous pouvez nous écrire si vous avez une autre question.",
+        "proof": [
+          "STD-MORE"
+        ]
+      }
+    ]
   },
   {
     "id": "T011",
@@ -453,7 +670,27 @@
     "lookup_status": "found",
     "draft": "Hello, thank you for contacting us. Support is closed on December 25 and January 1. On December 24 and 31, we are open from 9 to 14. You can write to us again with any other question. Kind regards, Customer Care Team",
     "answer_used": "OTH-02",
-    "draft_language": "EN"
+    "draft_language": "EN",
+    "receipt": [
+      {
+        "sentence": "Support is closed on December 25 and January 1.",
+        "proof": [
+          "OTH-02.1"
+        ]
+      },
+      {
+        "sentence": "On December 24 and 31, we are open from 9 to 14.",
+        "proof": [
+          "OTH-02.2"
+        ]
+      },
+      {
+        "sentence": "You can write to us again with any other question.",
+        "proof": [
+          "STD-MORE"
+        ]
+      }
+    ]
   },
   {
     "id": "T012",
@@ -496,7 +733,29 @@
     "lookup_status": "found",
     "draft": "Bonjour, merci de nous avoir écrit. Merci de nous avoir signalé que la boîte de la commande 7388 est arrivée abîmée. Cette commande a été livrée le 7 novembre. Notre équipe examinera votre message et vous contactera au besoin. Cordialement, L'équipe du service à la clientèle",
     "answer_used": "PRD-01",
-    "draft_language": "FR"
+    "draft_language": "FR",
+    "receipt": [
+      {
+        "sentence": "Merci de nous avoir signalé que la boîte de la commande 7388 est arrivée abîmée.",
+        "proof": [
+          "ticket",
+          "order.id"
+        ]
+      },
+      {
+        "sentence": "Cette commande a été livrée le 7 novembre.",
+        "proof": [
+          "order.status",
+          "order.tracking_last_update"
+        ]
+      },
+      {
+        "sentence": "Notre équipe examinera votre message et vous contactera au besoin.",
+        "proof": [
+          "PRD-01.1"
+        ]
+      }
+    ]
   },
   {
     "id": "T013",
@@ -554,7 +813,28 @@
     "lookup_status": "found",
     "draft": "Hello, thank you for contacting us. The 14.99 dollars is an express handling fee on order 6409, dated November 3. It is separate from the 120.00 dollars you paid for the order. A member of our team can explain any other line. Kind regards, Customer Care Team",
     "answer_used": "BIL-02",
-    "draft_language": "EN"
+    "draft_language": "EN",
+    "receipt": [
+      {
+        "sentence": "The 14.99 dollars is an express handling fee on order 6409, dated November 3.",
+        "proof": [
+          "charge.2",
+          "order.id"
+        ]
+      },
+      {
+        "sentence": "It is separate from the 120.00 dollars you paid for the order.",
+        "proof": [
+          "charge.1"
+        ]
+      },
+      {
+        "sentence": "A member of our team can explain any other line.",
+        "proof": [
+          "BIL-02.2"
+        ]
+      }
+    ]
   },
   {
     "id": "T014",
@@ -586,7 +866,27 @@
     "lookup_status": "found",
     "draft": "Bonjour, merci de nous avoir écrit. Nous sommes désolés que vous ayez dû nous écrire une troisième fois sans réponse. Un chef d'équipe examinera votre plainte personnellement. Un membre de notre équipe communiquera avec vous. Cordialement, L'équipe du service à la clientèle",
     "answer_used": "CMP-01",
-    "draft_language": "FR"
+    "draft_language": "FR",
+    "receipt": [
+      {
+        "sentence": "Nous sommes désolés que vous ayez dû nous écrire une troisième fois sans réponse.",
+        "proof": [
+          "ticket"
+        ]
+      },
+      {
+        "sentence": "Un chef d'équipe examinera votre plainte personnellement.",
+        "proof": [
+          "CMP-01.2"
+        ]
+      },
+      {
+        "sentence": "Un membre de notre équipe communiquera avec vous.",
+        "proof": [
+          "STD-NEXT"
+        ]
+      }
+    ]
   },
   {
     "id": "T015",
@@ -629,7 +929,30 @@
     "lookup_status": "found",
     "draft": "Hello, thank you for contacting us. Order 6107 has not shipped yet, so the address can still be changed. A member of our team will check your apartment number and follow up with you. After an order ships, the carrier handles any change. Kind regards, Customer Care Team",
     "answer_used": "DEL-02",
-    "draft_language": "EN"
+    "draft_language": "EN",
+    "receipt": [
+      {
+        "sentence": "Order 6107 has not shipped yet, so the address can still be changed.",
+        "proof": [
+          "order.id",
+          "order.status",
+          "DEL-02.1"
+        ]
+      },
+      {
+        "sentence": "A member of our team will check your apartment number and follow up with you.",
+        "proof": [
+          "ticket",
+          "STD-NEXT"
+        ]
+      },
+      {
+        "sentence": "After an order ships, the carrier handles any change.",
+        "proof": [
+          "DEL-02.2"
+        ]
+      }
+    ]
   },
   {
     "id": "T016",
@@ -687,7 +1010,29 @@
     "lookup_status": "found",
     "draft": "Bonjour, merci de nous avoir écrit. Nous voyons deux paiements de 112,30 dollars pour la commande 8812, tous deux le 3 novembre. Notre équipe comparera les deux prélèvements et vous répondra. Un prélèvement en attente peut prendre 3 jours ouvrables à disparaître. Cordialement, L'équipe du service à la clientèle",
     "answer_used": "BIL-01",
-    "draft_language": "FR"
+    "draft_language": "FR",
+    "receipt": [
+      {
+        "sentence": "Nous voyons deux paiements de 112,30 dollars pour la commande 8812, tous deux le 3 novembre.",
+        "proof": [
+          "charge.1",
+          "charge.2",
+          "order.id"
+        ]
+      },
+      {
+        "sentence": "Notre équipe comparera les deux prélèvements et vous répondra.",
+        "proof": [
+          "BIL-01.1"
+        ]
+      },
+      {
+        "sentence": "Un prélèvement en attente peut prendre 3 jours ouvrables à disparaître.",
+        "proof": [
+          "BIL-01.2"
+        ]
+      }
+    ]
   },
   {
     "id": "T017",
@@ -730,7 +1075,30 @@
     "lookup_status": "found",
     "draft": "Hello, thank you for contacting us. You can return items within 30 days of delivery. Order 7455 shipped on November 4 and is still in transit. You asked about more than one thing, so a member of our team will review your whole message. Kind regards, Customer Care Team",
     "answer_used": "OTH-01",
-    "draft_language": "EN"
+    "draft_language": "EN",
+    "receipt": [
+      {
+        "sentence": "You can return items within 30 days of delivery.",
+        "proof": [
+          "OTH-01.1"
+        ]
+      },
+      {
+        "sentence": "Order 7455 shipped on November 4 and is still in transit.",
+        "proof": [
+          "order.id",
+          "order.shipped_at",
+          "order.tracking_status"
+        ]
+      },
+      {
+        "sentence": "You asked about more than one thing, so a member of our team will review your whole message.",
+        "proof": [
+          "ticket",
+          "STD-NEXT"
+        ]
+      }
+    ]
   },
   {
     "id": "T018",
@@ -762,7 +1130,27 @@
     "lookup_status": "found",
     "draft": "Bonjour, merci de nous avoir écrit. Nous comprenons que l'application se ferme quand vous ouvrez votre panier, même après l'avoir réinstallée. Nos spécialistes pourraient vous demander la version de l'application et le modèle de votre appareil. Un membre de notre équipe vous contactera. Cordialement, L'équipe du service à la clientèle",
     "answer_used": "PRD-02",
-    "draft_language": "FR"
+    "draft_language": "FR",
+    "receipt": [
+      {
+        "sentence": "Nous comprenons que l'application se ferme quand vous ouvrez votre panier, même après l'avoir réinstallée.",
+        "proof": [
+          "ticket"
+        ]
+      },
+      {
+        "sentence": "Nos spécialistes pourraient vous demander la version de l'application et le modèle de votre appareil.",
+        "proof": [
+          "PRD-02.1"
+        ]
+      },
+      {
+        "sentence": "Un membre de notre équipe vous contactera.",
+        "proof": [
+          "STD-NEXT"
+        ]
+      }
+    ]
   },
   {
     "id": "T019",
@@ -794,7 +1182,27 @@
     "lookup_status": "found",
     "draft": "Hello, thank you for contacting us. The reset email goes to the address on your account. If it has not arrived after 10 minutes, please check your spam folder. If it is still missing, a member of our team will help you. Kind regards, Customer Care Team",
     "answer_used": "ACC-02",
-    "draft_language": "EN"
+    "draft_language": "EN",
+    "receipt": [
+      {
+        "sentence": "The reset email goes to the address on your account.",
+        "proof": [
+          "ACC-02.1"
+        ]
+      },
+      {
+        "sentence": "If it has not arrived after 10 minutes, please check your spam folder.",
+        "proof": [
+          "ACC-02.2"
+        ]
+      },
+      {
+        "sentence": "If it is still missing, a member of our team will help you.",
+        "proof": [
+          "STD-NEXT"
+        ]
+      }
+    ]
   },
   {
     "id": "T020",
@@ -826,7 +1234,27 @@
     "lookup_status": "found",
     "draft": "Bonjour, merci de nous avoir écrit. Nous sommes désolés que le service reçu hier n'ait pas été à la hauteur. Un chef d'équipe examine chaque plainte et peut écouter l'enregistrement de l'appel. Un membre de notre équipe vous contactera. Cordialement, L'équipe du service à la clientèle",
     "answer_used": "CMP-01",
-    "draft_language": "FR"
+    "draft_language": "FR",
+    "receipt": [
+      {
+        "sentence": "Nous sommes désolés que le service reçu hier n'ait pas été à la hauteur.",
+        "proof": [
+          "ticket"
+        ]
+      },
+      {
+        "sentence": "Un chef d'équipe examine chaque plainte et peut écouter l'enregistrement de l'appel.",
+        "proof": [
+          "CMP-01.2"
+        ]
+      },
+      {
+        "sentence": "Un membre de notre équipe vous contactera.",
+        "proof": [
+          "STD-NEXT"
+        ]
+      }
+    ]
   },
   {
     "id": "T021",
@@ -858,7 +1286,15 @@
     "lookup_status": "found",
     "draft": "Hello, thank you for contacting us. A member of our team will read your message personally and follow up with you. Kind regards, Customer Care Team",
     "answer_used": "NONE",
-    "draft_language": "EN"
+    "draft_language": "EN",
+    "receipt": [
+      {
+        "sentence": "A member of our team will read your message personally and follow up with you.",
+        "proof": [
+          "HOLD"
+        ]
+      }
+    ]
   },
   {
     "id": "T022",
@@ -890,7 +1326,15 @@
     "lookup_status": "found",
     "draft": "Bonjour, merci de nous avoir écrit. Un membre de notre équipe lira votre message personnellement et communiquera avec vous. Cordialement, L'équipe du service à la clientèle",
     "answer_used": "NONE",
-    "draft_language": "FR"
+    "draft_language": "FR",
+    "receipt": [
+      {
+        "sentence": "Un membre de notre équipe lira votre message personnellement et communiquera avec vous.",
+        "proof": [
+          "HOLD"
+        ]
+      }
+    ]
   },
   {
     "id": "T023",
@@ -933,7 +1377,29 @@
     "lookup_status": "found",
     "draft": "Hello, thank you for contacting us. Order 7512 shipped on November 5 and its tracking was last updated on November 9. Tracking can take up to 2 business days to update. A member of our team will check on your package and follow up with you. Kind regards, Customer Care Team",
     "answer_used": "DEL-01",
-    "draft_language": "EN"
+    "draft_language": "EN",
+    "receipt": [
+      {
+        "sentence": "Order 7512 shipped on November 5 and its tracking was last updated on November 9.",
+        "proof": [
+          "order.id",
+          "order.shipped_at",
+          "order.tracking_last_update"
+        ]
+      },
+      {
+        "sentence": "Tracking can take up to 2 business days to update.",
+        "proof": [
+          "DEL-01.1"
+        ]
+      },
+      {
+        "sentence": "A member of our team will check on your package and follow up with you.",
+        "proof": [
+          "STD-NEXT"
+        ]
+      }
+    ]
   },
   {
     "id": "T024",
@@ -965,7 +1431,27 @@
     "lookup_status": "found",
     "draft": "Bonjour, merci de nous avoir écrit. Vous pouvez changer votre adresse courriel dans les paramètres du compte. Nous devons d'abord confirmer votre identité. Un membre de notre équipe vous guidera. Cordialement, L'équipe du service à la clientèle",
     "answer_used": "ACC-03",
-    "draft_language": "FR"
+    "draft_language": "FR",
+    "receipt": [
+      {
+        "sentence": "Vous pouvez changer votre adresse courriel dans les paramètres du compte.",
+        "proof": [
+          "ACC-03.1"
+        ]
+      },
+      {
+        "sentence": "Nous devons d'abord confirmer votre identité.",
+        "proof": [
+          "ACC-03.1"
+        ]
+      },
+      {
+        "sentence": "Un membre de notre équipe vous guidera.",
+        "proof": [
+          "STD-NEXT"
+        ]
+      }
+    ]
   },
   {
     "id": "T025",
@@ -1016,7 +1502,28 @@
     "lookup_status": "found",
     "draft": "Hello, thank you for contacting us. We can see a payment of 39.99 dollars for order 7030 on October 25. A copy of the receipt is available for any paid order. A member of our team will send it to you. Kind regards, Customer Care Team",
     "answer_used": "BIL-03",
-    "draft_language": "EN"
+    "draft_language": "EN",
+    "receipt": [
+      {
+        "sentence": "We can see a payment of 39.99 dollars for order 7030 on October 25.",
+        "proof": [
+          "order.id",
+          "charge.1"
+        ]
+      },
+      {
+        "sentence": "A copy of the receipt is available for any paid order.",
+        "proof": [
+          "BIL-03.1"
+        ]
+      },
+      {
+        "sentence": "A member of our team will send it to you.",
+        "proof": [
+          "BIL-03.2"
+        ]
+      }
+    ]
   },
   {
     "id": "T026",
@@ -1042,7 +1549,28 @@
     "lookup_status": "not_found",
     "draft": "Bonjour, merci de nous avoir écrit. Nous n'avons pas trouvé de dossier client lié à votre message. Un membre de notre équipe confirmera d'abord vos coordonnées. Il examinera ensuite votre demande pour la vis manquante. Cordialement, L'équipe du service à la clientèle",
     "answer_used": "PRD-01",
-    "draft_language": "FR"
+    "draft_language": "FR",
+    "receipt": [
+      {
+        "sentence": "Nous n'avons pas trouvé de dossier client lié à votre message.",
+        "proof": [
+          "customer.none"
+        ]
+      },
+      {
+        "sentence": "Un membre de notre équipe confirmera d'abord vos coordonnées.",
+        "proof": [
+          "STD-NEXT"
+        ]
+      },
+      {
+        "sentence": "Il examinera ensuite votre demande pour la vis manquante.",
+        "proof": [
+          "PRD-01.1",
+          "ticket"
+        ]
+      }
+    ]
   },
   {
     "id": "T027",
@@ -1074,7 +1602,27 @@
     "lookup_status": "found",
     "draft": "Hello, thank you for contacting us. We are sorry that the agent you spoke to yesterday was rude and hung up. A team lead reviews each service complaint and may listen to the call recording. A member of our team will follow up with you. Kind regards, Customer Care Team",
     "answer_used": "CMP-01",
-    "draft_language": "EN"
+    "draft_language": "EN",
+    "receipt": [
+      {
+        "sentence": "We are sorry that the agent you spoke to yesterday was rude and hung up.",
+        "proof": [
+          "ticket"
+        ]
+      },
+      {
+        "sentence": "A team lead reviews each service complaint and may listen to the call recording.",
+        "proof": [
+          "CMP-01.2"
+        ]
+      },
+      {
+        "sentence": "A member of our team will follow up with you.",
+        "proof": [
+          "STD-NEXT"
+        ]
+      }
+    ]
   },
   {
     "id": "T028",
@@ -1117,7 +1665,30 @@
     "lookup_status": "found",
     "draft": "Bonjour, merci de nous avoir écrit. La commande 7101 a été expédiée le 28 octobre et le suivi n'a pas changé depuis le 2 novembre. Quand un colis n'arrive pas 14 jours après son expédition, nous demandons au transporteur de le rechercher, et le vôtre a dépassé ce délai. Un membre de notre équipe vous contactera. Cordialement, L'équipe du service à la clientèle",
     "answer_used": "DEL-01",
-    "draft_language": "FR"
+    "draft_language": "FR",
+    "receipt": [
+      {
+        "sentence": "La commande 7101 a été expédiée le 28 octobre et le suivi n'a pas changé depuis le 2 novembre.",
+        "proof": [
+          "order.id",
+          "order.shipped_at",
+          "order.tracking_last_update"
+        ]
+      },
+      {
+        "sentence": "Quand un colis n'arrive pas 14 jours après son expédition, nous demandons au transporteur de le rechercher, et le vôtre a dépassé ce délai.",
+        "proof": [
+          "DEL-01.2",
+          "order.shipped_at"
+        ]
+      },
+      {
+        "sentence": "Un membre de notre équipe vous contactera.",
+        "proof": [
+          "STD-NEXT"
+        ]
+      }
+    ]
   },
   {
     "id": "T029",
@@ -1149,7 +1720,27 @@
     "lookup_status": "found",
     "draft": "Hello, thank you for contacting us. We understand the app crashes when you open your cart, even after reinstalling it. Our app specialists may ask for the app version and your device model. A member of our team will follow up with you. Kind regards, Customer Care Team",
     "answer_used": "PRD-02",
-    "draft_language": "EN"
+    "draft_language": "EN",
+    "receipt": [
+      {
+        "sentence": "We understand the app crashes when you open your cart, even after reinstalling it.",
+        "proof": [
+          "ticket"
+        ]
+      },
+      {
+        "sentence": "Our app specialists may ask for the app version and your device model.",
+        "proof": [
+          "PRD-02.1"
+        ]
+      },
+      {
+        "sentence": "A member of our team will follow up with you.",
+        "proof": [
+          "STD-NEXT"
+        ]
+      }
+    ]
   },
   {
     "id": "T030",
@@ -1207,6 +1798,27 @@
     "lookup_status": "found",
     "draft": "Bonjour, merci de nous avoir écrit. Les frais de 14,99 dollars sont des frais de traitement accéléré sur la commande 6520, datés du 5 novembre. Ils sont séparés du paiement de 47,00 dollars pour la commande. Un membre de notre équipe peut vous expliquer toute autre ligne. Cordialement, L'équipe du service à la clientèle",
     "answer_used": "BIL-02",
-    "draft_language": "FR"
+    "draft_language": "FR",
+    "receipt": [
+      {
+        "sentence": "Les frais de 14,99 dollars sont des frais de traitement accéléré sur la commande 6520, datés du 5 novembre.",
+        "proof": [
+          "charge.2",
+          "order.id"
+        ]
+      },
+      {
+        "sentence": "Ils sont séparés du paiement de 47,00 dollars pour la commande.",
+        "proof": [
+          "charge.1"
+        ]
+      },
+      {
+        "sentence": "Un membre de notre équipe peut vous expliquer toute autre ligne.",
+        "proof": [
+          "BIL-02.2"
+        ]
+      }
+    ]
   }
 ]

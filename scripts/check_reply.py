@@ -10,6 +10,7 @@ from answers import problems as answer_problems
 from common import config, load_stage, routing
 from detect_language import detect
 from grounding import problems as grounding_problems
+from receipt import problems as receipt_problems
 
 SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
 PRIORITY_LABEL = re.compile(r"\bP[123]\b")
@@ -52,6 +53,7 @@ def problems(item, cfg):
         found.append("internal words in draft: " + ", ".join(leaked))
     found += answer_problems(item)
     found += grounding_problems(item)
+    found += receipt_problems(item)
     if item.get("status") != "waiting_for_approval":
         found.append("status must be waiting_for_approval")
     return found

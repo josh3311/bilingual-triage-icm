@@ -32,6 +32,14 @@ Each folder has a `CONTEXT.md` with that step's rules, so Claude reads only the 
 
 The company and the answers are made up for this demo.
 
+## The proof receipt
+
+Every sentence of a draft names where it came from: a customer record, the customer's own message, a sentence of the approved answer, a standard line, or the holding note. Only greetings and sign-offs need none.
+
+`scripts/receipt.py` locks approval when a sentence has no proof, names proof that does not exist for that ticket, or contains a number, amount or date that is not in the proof it names. It works the same in English and French.
+
+It cannot tell whether a sentence means the same as its source. A wrong claim with no numbers, pointed at a real source, passes (there is a test that shows this). That is why the page puts the two side by side.
+
 ## What the draft checks catch
 
 - A reply that names no approved answer, or the wrong one. The script works out the right one with keyword rules, and it cannot tell whether the wording follows the answer
@@ -55,7 +63,7 @@ python3 scripts/route_ticket.py 2026-12-27_01
 python3 scripts/lookup_records.py 2026-12-27_01
 python3 scripts/check_reply.py 2026-12-27_01
 python3 scripts/audit_sample.py 2026-12-27_01     # AUDIT PASS 20/20
-python3 -m unittest discover -s tests             # 42 tests
+python3 -m unittest discover -s tests             # 49 tests
 python3 -m http.server -d docs                    # the demo, at http://localhost:8000
 ```
 

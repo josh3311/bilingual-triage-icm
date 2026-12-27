@@ -16,6 +16,7 @@ import check_classification  # noqa: E402
 import check_reply  # noqa: E402
 import grounding  # noqa: E402
 import lookup_records  # noqa: E402
+import receipt  # noqa: E402
 import records  # noqa: E402
 from common import config, load_json, mulberry32, routing, seeded_sample  # noqa: E402
 from detect_language import detect  # noqa: E402
@@ -216,6 +217,56 @@ class TestApprovedAnswers(unittest.TestCase):
         self.assertEqual(next(r for r in result["results"] if not r["passed"])["failed_checks"], [9])
 
 
+class TestReceipt(unittest.TestCase):
+    def setUp(self):
+        self.book = answers.load()
+        self.items = {i["id"]: copy.deepcopy(i) for i in reply_items()}
+
+    def found(self, item):
+        return " ".join(receipt.problems(item, self.book))
+
+    def test_every_recorded_sentence_has_proof_in_both_languages(self):
+        for item in self.items.values():
+            self.assertEqual(receipt.problems(item, self.book), [], item["id"])
+
+    def test_an_unsupported_sentence_is_caught_only_by_the_receipt(self):
+        for ticket_id, sentence in [("T001", "We will add a credit to your account."), ("T002", "Nous ajouterons un crédit à votre compte.")]:
+            item = self.items[ticket_id]
+            sentences = receipt.split(item["draft"])
+            sentences[-2] = sentence
+            item["draft"] = " ".join(sentences)
+            found = check_reply.problems(item, CFG)
+            self.assertEqual(found, ["no proof for: " + sentence], ticket_id)
+
+    def test_a_changed_sentence_loses_its_proof(self):
+        item = self.items["T001"]
+        item["draft"] = item["draft"].replace("November 1", "June 1")
+        self.assertIn("no proof for", self.found(item))
+
+    def test_a_date_that_is_not_in_the_named_proof_fails(self):
+        item = self.items["T001"]
+        item["receipt"][0]["proof"] = ["order.id"]
+        self.assertIn("number or date not in its proof", self.found(item))
+
+    def test_proof_from_another_answer_does_not_count(self):
+        item = self.items["T001"]
+        item["receipt"][1]["proof"] = ["DEL-01.1"]
+        self.assertIn("proof not found for this ticket: DEL-01.1", self.found(item))
+
+    def test_only_greetings_and_sign_offs_need_no_proof(self):
+        self.assertEqual(len(self.book["plain"]), 4)
+        row = receipt.rows(self.items["T001"], self.book)
+        self.assertEqual([r["plain"] for r in row], [True, False, False, False, True])
+
+    def test_the_limit_wording_is_not_judged(self):
+        # A wrong claim with no numbers, pointed at a real source, passes. A person has to read it.
+        item = self.items["T001"]
+        claim = "Our team will send you a new item."
+        item["draft"] = item["draft"].replace(item["receipt"][1]["sentence"], claim)
+        item["receipt"][1]["sentence"] = claim
+        self.assertEqual(receipt.problems(item, self.book), [])
+
+
 class TestGrounding(unittest.TestCase):
     def setUp(self):
         self.items = {i["id"]: copy.deepcopy(i) for i in reply_items()}
@@ -334,6 +385,15 @@ class TestJavaScriptParity(unittest.TestCase):
         _, rejected = validate_all(load_json(ROOT / "tests" / "bad_tickets.json"))
         self.assertEqual([r for r in js["bad_ticket_reasons"] if r], [r["reason"] for r in rejected])
         self.assertEqual(js["random"], [0.601104, 0.448291, 0.852466])
+        changes = [("T001", {"answer_used": ""}), ("T001", {"answer_used": "DEL-01"}), ("T001", {"answer_used": "BIL-99"}),
+                   ("T022", {"draft": "Bonjour. Nous allons vous rembourser. Cordialement."})]
+        r1 = by_id["T001"]
+        changes = [{"draft": r1["draft"] + " We will add a credit to your account."},
+                   {"receipt": [{**e, "proof": ["ticket"]} for e in r1["receipt"]]},
+                   {"receipt": [{**e, "proof": ["DEL-01.1"]} for e in r1["receipt"]]}]
+        self.assertEqual(js["receipt_caught"], [receipt.problems({**r1, **c}) for c in changes])
+        self.assertTrue(all(js["receipt_caught"]))
+        self.assertEqual(js["receipt_rows"], [receipt.rows(i) for i in items])
         changes = [("T001", {"answer_used": ""}), ("T001", {"answer_used": "DEL-01"}), ("T001", {"answer_used": "BIL-99"}),
                    ("T022", {"draft": "Bonjour. Nous allons vous rembourser. Cordialement."})]
         self.assertEqual(js["answer_caught"], [answers.problems({**by_id[i], **change}) for i, change in changes])

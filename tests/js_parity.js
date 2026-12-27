@@ -32,6 +32,15 @@ const answerCaught = [
   answered("T001", { answer_used: "BIL-99" }),
   answered("T022", { draft: "Bonjour. Nous allons vous rembourser. Cordialement." }),
 ];
+// The receipt: an added sentence, a changed date, and proof that does not exist for the ticket.
+const r1 = rows.find((r) => r.id === "T001");
+const receiptOf = (change) => T.receiptProblems(Object.assign({}, r1, change), data.answers);
+const receiptCaught = [
+  receiptOf({ draft: r1.draft + " We will add a credit to your account." }),
+  receiptOf({ receipt: r1.receipt.map((e) => ({ sentence: e.sentence, proof: ["ticket"] })) }),
+  receiptOf({ receipt: r1.receipt.map((e) => ({ sentence: e.sentence, proof: ["DEL-01.1"] })) }),
+];
+const receiptTable = rows.map((r) => T.receiptRows(r, data.answers));
 const rnd = T.mulberry32(42);
 console.log(JSON.stringify({
   languages: rows.map((r) => r.language),
@@ -46,5 +55,7 @@ console.log(JSON.stringify({
   invented_problems: invented,
   caught: caught,
   answer_caught: answerCaught,
+  receipt_caught: receiptCaught,
+  receipt_rows: receiptTable,
   random: [rnd(), rnd(), rnd()].map((x) => Number(x.toFixed(6))),
 }));

@@ -21,6 +21,7 @@ def build(run_id):
         "replies": {t["id"]: t["draft"] for t in reply},
         "answers": load_answers(),
         "answer_used": {t["id"]: t["answer_used"] for t in reply},
+        "receipts": {t["id"]: t["receipt"] for t in reply},
         "python_audit": audit,
     }
 

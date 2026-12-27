@@ -24,7 +24,7 @@ def labelled(block, label):
 
 
 def load():
-    """Read the mapping table, the answers it points to, and the holding note."""
+    """Read the mapping table, the answers it points to, the holding note and the receipt's fixed lines."""
     mapping_text = read("mapping.md")
     mapping = {}
     for line in mapping_text.splitlines():
@@ -39,7 +39,11 @@ def load():
             entries[answer_id] = {"title": title, "file": name,
                                   "EN": labelled(block, "Answer (EN)"), "FR": labelled(block, "Answer (FR)")}
     holding = {lang: labelled(mapping_text, f"Reply ({lang})") for lang in ("EN", "FR")}
-    return {"mapping": mapping, "entries": entries, "holding": holding}
+    standard = {ref: {lang: labelled(mapping_text, f"{ref} ({lang})") for lang in ("EN", "FR")}
+                for ref in ("STD-NEXT", "STD-MORE")}
+    plain = [line[2:].strip() for line in mapping_text.partition("### Lines that need no proof")[2].splitlines()
+             if line.startswith("- ")]
+    return {"mapping": mapping, "entries": entries, "holding": holding, "standard": standard, "plain": plain}
 
 
 def pick_topic(item, customer, order, charges):

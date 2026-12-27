@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bilingual support triage</title>
-<meta name="description" content="Support replies in English and French, fact-checked against customer records before a person approves them.">
+<title>Bilingual support triage with a proof receipt</title>
+<meta name="description" content="Support replies in English and French where every sentence shows where it came from, before a person approves them.">
 <style>
 @font-face{font-family:"Bricolage";src:url(fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-display:swap}
 @font-face{font-family:"Plex";src:url(fonts/plex-400.woff2) format("woff2");font-weight:400;font-display:swap}
@@ -46,10 +46,7 @@ ol.path li.done::after,ol.path li.now::after{background:var(--blue)}
 .box{border:1px solid var(--line);border-radius:12px;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
 .box h3{margin-bottom:6px;white-space:normal}
 .box.draft{border-color:#8ec3d2;background:#f1f9fb}
-.box.answer{margin-top:10px}
-.box .src{margin:0 0 8px;font-size:13px;color:var(--mute);white-space:normal}
-.box.draft.bad{border-color:var(--bad);background:var(--bad-bg)}
-mark{background:var(--bad);color:#fff;border-radius:4px;padding:0 4px;font-weight:600}
+.used{font-size:14px;color:var(--mute);margin:10px 0 12px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
 .tags span{font-size:13px;font-weight:600;background:var(--soft);border-radius:999px;padding:3px 10px}
 .tags span.urgent{background:var(--warn-bg);color:var(--warn)}
@@ -58,9 +55,17 @@ dl div{display:grid;grid-template-columns:104px 1fr;gap:10px;padding:10px 14px;b
 dl div:first-child{border-top:0}
 dt{color:var(--mute);font-size:14px}
 dd{margin:0;overflow-wrap:anywhere}
-ul.checks{list-style:none;padding:0;margin:12px 0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-ul.checks li{font-size:13px;font-weight:600;border-radius:8px;padding:6px 10px;background:var(--ok-bg);color:var(--ok)}
-ul.checks li.bad{background:var(--bad);color:#fff}
+ol.receipt{list-style:none;padding:0;margin:0 0 12px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+ol.receipt li{padding:12px 14px;border-top:1px dashed var(--line);overflow-wrap:anywhere}
+ol.receipt li:first-child{border-top:0}
+ol.receipt li p{margin:0}
+ol.receipt .proof{margin:6px 0 0;padding-left:10px;border-left:3px solid #8ec3d2;font-size:14px;color:var(--mute)}
+ol.receipt .proof b{color:var(--text);font-weight:600}
+ol.receipt .state{margin-top:6px;font-size:13px;font-weight:600;color:var(--ok)}
+ol.receipt .state.read{color:var(--blue)}
+ol.receipt li.plain{color:var(--mute);font-size:14px}
+ol.receipt li.bad{background:var(--bad-bg)}
+ol.receipt li.bad .state{color:var(--bad)}
 .note{font-size:15px;padding:10px 14px;border-radius:10px;margin:12px 0}
 .note.bad{background:var(--bad-bg);color:var(--bad)}
 .note.warn{background:var(--warn-bg);color:var(--warn)}
@@ -74,13 +79,13 @@ ul.done-list li::before{content:"✓ ";color:var(--ok);font-weight:600}
 .row span{font-size:13px;color:var(--mute)}
 footer{color:var(--mute);font-size:13px;padding-top:16px;padding-bottom:32px}
 footer p{margin:6px 0}
-@media (max-width:420px){ul.checks{grid-template-columns:1fr}dl div{grid-template-columns:1fr;gap:0}.step{padding:16px 14px 6px}}
+@media (max-width:420px){dl div{grid-template-columns:1fr;gap:0}.step{padding:16px 14px 6px}}
 </style>
 </head>
 <body>
 <header class="wrap">
-  <h1>Support replies arrive ready to approve</h1>
-  <p>Follow one customer ticket from message to decision. Just press the blue button.</p>
+  <h1>Don't trust the AI. Check the receipt.</h1>
+  <p>You are the support worker. A customer wrote in, Claude drafted a reply, and every sentence shows where it came from. Just press the blue button.</p>
 </header>
 
 <main class="wrap">
@@ -89,7 +94,7 @@ footer p{margin:6px 0}
 
 <footer class="wrap">
   <p>Demo: the 30 tickets and records are invented, the approved answers are made up, and the drafts come from one recorded Claude run. Nothing can be sent from here.</p>
-  <p>The checks are pattern rules that run in your browser. They can't judge every sentence, so a person reads each reply.</p>
+  <p>The checks are pattern rules that run in your browser. They confirm each sentence names a source and that its numbers and dates are in it. They can't tell whether the words mean the same thing, so a person reads each reply.</p>
   <p><a href="https://github.com/josh3311/bilingual-triage-icm">Code on GitHub</a>. Built by Joshua Fowah in Ottawa.</p>
 </footer>
 
@@ -105,45 +110,21 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 const day = (iso) => { const [, m, d] = String(iso).split("-").map(Number); return `${MONTHS[m - 1]} ${d}`; };
 const words = (s) => s.replace(/_/g, " ");
 const row = () => state.rows.find((r) => r.id === state.id);
-const PATH = ["Message", "Records", "Draft", "Checks", "Decide"];
+const PATH = ["Message", "Records", "Reply", "Receipt", "Decide"];
 const FILTERS = [["all", "All"], ["EN", "English"], ["FR", "French"], ["human", "Needs a person"]];
-// Label shown for each check, and the script message it fails on.
-const CHECKS = [
-  ["3 to 5 sentences", /sentences/],
-  ["Right language", /draft language/],
-  ["No promises", /banned promise/],
-  ["No internal names", /internal words/],
-  ["Numbers and amounts", /^(number|amount) not/],
-  ["Dates", /^date not/],
-  ["Order status", /^claims /],
-  ["Nothing claimed as done", /already taken/],
-  ["Order number named", /does not name order/],
-  ["Right approved answer", /approved answer/],
-];
+const CHECK_COUNT = 11;
+// The example of an unsupported sentence. We wrote it, not Claude.
+const MADE_UP = { EN: "We will add a credit to your account.", FR: "Nous ajouterons un crédit à votre compte." };
 const problemsFor = (r) => T.replyProblems(r, state.data.config, state.data.routing, state.data.words, state.data.answers);
 const audit = () => T.audit(state.rows, state.data.config, state.data.routing, state.data.words, state.data.answers);
 const status = (r) => ({ approved: "Approved", returned: "Sent back" }[state.decisions[r.id]] || "Waiting");
 const language = (r) => (r.language === "FR" ? "French" : "English");
 
-// Change one fact in a draft, so a visitor can watch the checks catch it.
-function makeUpFact(draft, lang) {
-  const swaps = lang === "FR"
-    ? [[/\b(\d{1,2})(er)? (janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)/, (m, d, er, month) => `${d} ${month === "juin" ? "juillet" : "juin"}`]]
-    : [[/\b(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2})/, (m, month, d) => `${month === "June" ? "July" : "June"} ${d}`]];
-  swaps.push([/(\d+)([.,]\d{2}) dollars/, (m, a, b) => `${Number(a) + 10}${b} dollars`]);
-  for (const [pattern, change] of swaps) {
-    if (pattern.test(draft)) return draft.replace(pattern, change);
-  }
-  return draft + (lang === "FR" ? " Nous avons annulé votre commande." : " We have cancelled your order.");
-}
-
-// The words that differ between the real draft and the changed one.
-function difference(before, after) {
-  const a = before.split(" "), b = after.split(" ");
-  let start = 0, end = 0;
-  while (start < a.length && a[start] === b[start]) start++;
-  while (end < a.length - start && a[a.length - 1 - end] === b[b.length - 1 - end]) end++;
-  return { head: b.slice(0, start).join(" "), was: a.slice(start, a.length - end).join(" "), now: b.slice(start, b.length - end).join(" "), tail: b.slice(b.length - end).join(" ") };
+// Swap the last real sentence before the sign-off for one that nothing supports.
+function withMadeUp(r) {
+  const sentences = T.splitSentences(r.draft);
+  sentences[sentences.length - 2] = MADE_UP[r.language];
+  return Object.assign({}, r, { draft: sentences.join(" ") });
 }
 
 function records(r) {
@@ -160,18 +141,34 @@ function records(r) {
   return `<dl>${list.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
 }
 
-// The approved answer the reply was written from, so a person can compare the two.
+// Which approved answer the reply was written from.
 function answerUsed(r) {
   const used = state.data.answers.entries[r.answer_used];
   if (!used) return `<div class="note warn"><b>Answer used: none.</b> No approved answer covers this, so Claude did not guess. The reply only says a person will read it.</div>`;
-  return `<div class="box answer"><h3>Answer used: ${esc(r.answer_used)} ${esc(used.title)}</h3><p class="src">From answers/${esc(used.file)}, found through answers/mapping.md</p>${esc(used[r.language])}</div>`;
+  return `<p class="used">Answer used: ${esc(r.answer_used)} ${esc(used.title)}. Found through answers/mapping.md.</p>`;
 }
 
-function checkList(problems) {
-  const items = CHECKS.map(([label, pattern]) => ({ label, failed: problems.some((p) => pattern.test(p)) }));
-  items.sort((x, y) => Number(y.failed) - Number(x.failed));
-  return `<ul class="checks">${items.map((c) => `<li class="${c.failed ? "bad" : ""}">${c.failed ? "✕" : "✓"} ${c.label}</li>`).join("")}</ul>`;
+function proofName(ref) {
+  if (/^(order|charge|customer)\./.test(ref)) return "Customer record";
+  if (ref === "ticket") return "Customer's message";
+  if (ref === "HOLD") return "Holding note";
+  if (ref.startsWith("STD-")) return "Standard line";
+  return "Approved answer " + ref.split(".")[0];
 }
+
+const readable = (text) => text.replace(/\d{4}-\d{2}-\d{2}/g, day);
+
+function receiptLine(row) {
+  if (row.plain) return `<li class="plain"><p>${esc(row.sentence)}</p><p class="state read">Greeting or sign-off, needs no proof</p></li>`;
+  const proof = row.proof.map((p) => `<p class="proof"><b>${proofName(p.ref)}:</b> ${esc(readable(p.text))}</p>`).join("");
+  const numbered = /\d/.test(row.sentence);
+  const verdict = row.problem
+    ? `<p class="state">✕ ${row.proof.length ? "Its proof does not back it up" : "No proof"}. Approval is locked.</p>`
+    : `<p class="state ${numbered ? "" : "read"}">${numbered ? "✓ Numbers and dates match the source" : "Source named. Read it to compare."}</p>`;
+  return `<li class="${row.problem ? "bad" : ""}"><p>${esc(row.sentence)}</p>${proof}${verdict}</li>`;
+}
+
+const receiptList = (rows) => `<ol class="receipt">${rows.map(receiptLine).join("")}</ol>`;
 
 function path(step, finished) {
   return `<ol class="path" aria-label="Progress">${PATH.map((name, i) => {
@@ -202,29 +199,37 @@ function stepContent(r) {
       ? `This is only the fixed holding note in ${language(r)}. It has not been sent.`
       : `It is in ${language(r)}, built from your company's approved answer and this customer's records. It has not been sent.`) +
       `<div class="box draft">${esc(r.draft)}</div>` + answerUsed(r),
-    nav: back() + next("Next: check it"),
+    nav: back() + next("Next: see the receipt"),
   };
   if (state.step === 4 && !state.broken) return {
-    body: head(problems.length ? "The checks stopped this reply" : "The reply passes all 10 checks", "Scripts compare it with the records, so your team isn't checking numbers and dates by hand.") + checkList(problems),
-    nav: back() + next("Next: watch a mistake get caught"),
+    body: head("The receipt", "Under each sentence is where it came from. Read the two together.") +
+      receiptList(T.receiptRows(r, state.data.answers)) +
+      (problems.length
+        ? `<div class="note bad">A check failed, so approval is locked.</div>`
+        : `<div class="note warn">All ${CHECK_COUNT} checks passed. They can't tell whether a sentence means the same as its source. That part is yours.</div>`),
+    nav: back() + next("Next: slip in a made-up sentence"),
   };
   if (state.step === 4) {
-    const wrong = makeUpFact(r.draft, r.language);
-    const d = difference(r.draft, wrong);
-    const changed = d.was ? `We changed “${esc(d.was)}” to “${esc(d.now)}” on purpose.` : `We added “${esc(d.now)}” on purpose.`;
-    const found = problemsFor(Object.assign({}, r, { draft: wrong }));
+    const changed = withMadeUp(r);
+    const rows = T.receiptRows(changed, state.data.answers);
+    const others = problemsFor(changed).filter((p) => !/proof/.test(p));
+    const backed = rows.filter((row) => !row.plain && !row.problem).length;
     return {
-      body: head("The mistake is caught", `${changed} The check fails and the reply can't be approved.`) +
-        `<div class="box draft bad">${esc(d.head)} <mark>${esc(d.now)}</mark> ${esc(d.tail)}</div>` + checkList(found),
-      nav: back() + next("Next: make your decision"),
+      body: head("No proof, no approval", "We swapped in one sentence that nothing supports. We wrote it, not Claude.") +
+        receiptList(rows.filter((row) => row.problem)) +
+        `<p>${backed === 1 ? "1 other sentence still has its" : backed ? `The other ${backed} sentences still have their` : "No other sentence needed"} proof.</p>` +
+        (others.length ? "" : `<div class="note warn">It has no wrong date and no banned word, so the other checks let it through. Only the receipt catches it.</div>`),
+      nav: back() + `<button disabled>Approve (locked)</button>` + next("Next: make your decision"),
     };
   }
   const locked = problems.length > 0 || audit().verdict !== "PASS";
+  const lines = T.receiptRows(r, state.data.answers).filter((row) => !row.plain);
   return {
-    body: head("Your turn: approve it or send it back", "This is the only step left for your team: read and decide.") +
+    body: head("Your turn: approve it or send it back", "You are back to Claude's real reply. Read it and decide.") +
       (r.needs_human ? `<div class="note warn"><b>Flagged for extra care.</b> ${esc(r.reason)}</div>` : "") +
       (locked ? `<div class="note bad">A check failed, so approval is locked.</div>` : "") +
-      `<div class="box draft">${esc(r.draft)}</div>` + answerUsed(r),
+      `<div class="box draft">${esc(r.draft)}</div>
+      <p class="used">Receipt: ${lines.filter((row) => !row.problem).length} of ${lines.length} sentences have proof. The greeting and sign-off need none.</p>`,
     nav: back() + `<button data-act="return">Send it back</button><button class="main" data-act="approve" ${locked ? "disabled" : ""}>Approve reply</button>`,
   };
 }
@@ -238,7 +243,7 @@ function finished(r) {
       ? "A person would now send it from your own system. This demo sends nothing."
       : "It would get a new draft. This demo does not write one.") +
       `<h3>Done before anyone opened it</h3>
-       <ul class="done-list"><li>Sorted and sent to ${esc(r.team)}</li><li>${r.facts.customer ? "Records pulled" : "Missing record flagged"}</li><li>Reply drafted in ${language(r)}</li><li>10 checks run</li></ul>
+       <ul class="done-list"><li>Sorted and sent to ${esc(r.team)}</li><li>${r.facts.customer ? "Records pulled" : "Missing record flagged"}</li><li>Reply drafted in ${language(r)}</li><li>Receipt built and ${CHECK_COUNT} checks run</li></ul>
        <p>${count} of ${state.rows.length} tickets decided.</p>`,
     nav: `<button data-act="queue">See all tickets</button>` + (left ? next("Next ticket", "ticket") : next("Start over", "reset")),
   };

@@ -37,3 +37,26 @@ Do not guess and do not borrow a nearby answer. Name `NONE`, send the ticket to 
 **Reply (EN):** Hello, thank you for contacting us. A member of our team will read your message personally and follow up with you. Kind regards, Customer Care Team
 
 **Reply (FR):** Bonjour, merci de nous avoir écrit. Un membre de notre équipe lira votre message personnellement et communiquera avec vous. Cordialement, L'équipe du service à la clientèle
+
+## The proof receipt
+
+Every sentence in a reply must say where it came from. Its proof can be a customer record, the customer's own message, a sentence of the approved answer, or one of the standard lines below. A sentence with no proof locks approval.
+
+### Standard lines
+
+**STD-NEXT (EN):** A person on our team takes the next step and gets back to the customer.
+
+**STD-NEXT (FR):** Une personne de notre équipe s'occupe de la suite et revient vers le client.
+
+**STD-MORE (EN):** The customer can write again with another question.
+
+**STD-MORE (FR):** Le client peut nous écrire de nouveau avec une autre question.
+
+### Lines that need no proof
+
+Greetings and sign-offs only. They state no fact and promise nothing.
+
+- Hello, thank you for contacting us.
+- Kind regards, Customer Care Team
+- Bonjour, merci de nous avoir écrit.
+- Cordialement, L'équipe du service à la clientèle

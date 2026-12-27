@@ -198,7 +198,9 @@ function stepContent(r) {
     nav: back() + next("Next: read the reply"),
   };
   if (state.step === 3) return {
-    body: head("Claude has written the reply", `It is in ${language(r)}, built from your company's approved answer and this customer's records. It has not been sent.`) +
+    body: head(r.answer_used === "NONE" ? "No approved answer, so a person takes it" : "Claude has written the reply", r.answer_used === "NONE"
+      ? `This is only the fixed holding note in ${language(r)}. It has not been sent.`
+      : `It is in ${language(r)}, built from your company's approved answer and this customer's records. It has not been sent.`) +
       `<div class="box draft">${esc(r.draft)}</div>` + answerUsed(r),
     nav: back() + next("Next: check it"),
   };

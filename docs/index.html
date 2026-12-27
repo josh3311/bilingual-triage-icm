@@ -127,7 +127,8 @@ function records(r) {
   if (!f.customer) return `No customer record for ${esc(r.customer_id)}. A person has to confirm who this is.`;
   const lines = [`Customer ${f.customer.id}, account ${f.customer.account_status === "locked" ? "locked since " + f.customer.locked_since : "active"}`];
   if (f.order) {
-    lines.push(`Order ${f.order.id}, ${money(f.order.total)} dollars, ${f.order.status}${f.order.shipped_at ? ", shipped " + f.order.shipped_at : ""}`);
+    const shipped = f.order.shipped_at ? (f.order.status === "shipped" ? "shipped " : f.order.status + ", shipped ") + f.order.shipped_at : f.order.status;
+    lines.push(`Order ${f.order.id}, ${money(f.order.total)} dollars, ${shipped}`);
     if (f.order.status !== "processing") lines.push(`Tracking ${f.order.tracking_status.replace("_", " ")}, last update ${f.order.tracking_last_update}`);
   }
   f.charges.forEach((c) => lines.push(`Charged ${money(c.amount)} on ${c.charged_at} (${c.kind.replace("_", " ")})`));

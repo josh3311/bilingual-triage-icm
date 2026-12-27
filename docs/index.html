@@ -11,75 +11,83 @@
 @font-face{font-family:"Plex";src:url(fonts/plex-600.woff2) format("woff2");font-weight:600;font-display:swap}
 :root{color-scheme:light;--bg:#f6f8f9;--panel:#fff;--line:#dbe3e7;--text:#10242f;--mute:#546b76;--blue:#0f6f8f;--soft:#e8f3f6;--ok:#0d7a55;--ok-bg:#e0f3ea;--bad:#b3263a;--bad-bg:#fbe4e7;--warn:#8a5a00;--warn-bg:#fbefd3}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 "Plex",system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 "Plex",system-ui,-apple-system,"Segoe UI",sans-serif}
 a{color:var(--blue)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-h1,h2{font-family:"Bricolage",system-ui,sans-serif;margin:0;letter-spacing:-.015em;line-height:1.15}
-.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
-header{padding-top:40px}
-h1{font-size:clamp(28px,4vw,40px);font-weight:600;max-width:720px;text-wrap:balance}
-header p{color:var(--mute);max-width:640px;margin:14px 0 0;font-size:18px}
-ol.how{list-style:none;padding:0;margin:26px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-ol.how li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--mute);font-size:15px}
-ol.how b{display:block;color:var(--text);font-size:16px}
-.desk{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
-.filters{display:flex;flex-wrap:wrap;gap:6px}
-button{font:600 14px "Plex",system-ui,sans-serif;cursor:pointer;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:7px 14px}
+h1,h2,h3{font-family:"Bricolage",system-ui,sans-serif;margin:0;letter-spacing:-.015em;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(24px,5vw,34px);font-weight:600}
+h2{font-size:clamp(20px,4vw,25px);font-weight:600}
+h2:focus{outline:none}
+h3{font-size:17px;font-weight:600}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px}
+header{padding-top:24px;padding-bottom:16px}
+header p{color:var(--mute);margin:8px 0 0}
+button{font:600 15px "Plex",system-ui,sans-serif;cursor:pointer;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 16px;min-height:44px}
 button:hover{background:var(--soft)}
-button.main{background:var(--blue);border-color:var(--blue);color:#fff}
+button.main{background:var(--blue);border-color:var(--blue);color:#fff;flex:1 1 200px}
+button.main:hover{filter:brightness(1.1)}
+button.link{border:0;background:none;color:var(--blue);padding:10px 6px}
 button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 button:disabled{opacity:.4;cursor:not-allowed}
-.body{display:grid;grid-template-columns:300px 1fr}
-.rows{border-right:1px solid var(--line);max-height:780px;overflow:auto}
-.row{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 14px;font-weight:400}
-.row[aria-current=true]{background:var(--soft);box-shadow:inset 3px 0 0 var(--blue)}
-.row b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row span{font-size:13px;color:var(--mute)}
-.detail{padding:20px 24px;min-width:0}
-h2{font-size:21px;font-weight:600}
-h3{font-size:13px;color:var(--mute);margin:20px 0 6px;font-weight:600}
-.meta{color:var(--mute);font-size:14px;margin-top:4px}
-.box{border:1px solid var(--line);border-radius:12px;padding:12px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px 6px 18px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+.top span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top button{flex:none;font-size:14px}
+ol.path{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);margin:0;padding:14px 8px 0}
+ol.path li{text-align:center;font-size:12px;color:var(--mute);position:relative}
+ol.path li::before{content:attr(data-n);display:block;width:28px;height:28px;line-height:26px;margin:0 auto 4px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-weight:600;position:relative;z-index:1}
+ol.path li+li::after{content:"";position:absolute;top:14px;right:calc(50% + 16px);width:calc(100% - 32px);height:2px;background:var(--line)}
+ol.path li.done::before{content:"✓";background:var(--ok-bg);border-color:var(--ok-bg);color:var(--ok)}
+ol.path li.now{color:var(--text);font-weight:600}
+ol.path li.now::before{background:var(--blue);border-color:var(--blue);color:#fff}
+ol.path li.done::after,ol.path li.now::after{background:var(--blue)}
+.step{padding:18px 18px 8px}
+.why{background:var(--soft);border-radius:10px;padding:10px 14px;margin:12px 0 16px}
+.box{border:1px solid var(--line);border-radius:12px;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.box h3{margin-bottom:6px;white-space:normal}
 .box.draft{border-color:#8ec3d2;background:#f1f9fb}
 .box.draft.bad{border-color:var(--bad);background:var(--bad-bg)}
-ul.checks{list-style:none;padding:0;margin:10px 0;display:flex;flex-wrap:wrap;gap:6px}
-ul.checks li{font-size:13px;font-weight:600;border-radius:999px;padding:2px 10px;background:var(--ok-bg);color:var(--ok)}
-ul.checks li.bad{background:var(--bad-bg);color:var(--bad)}
-.note{font-size:14px;padding:10px 14px;border-radius:10px;margin:10px 0}
+mark{background:var(--bad);color:#fff;border-radius:4px;padding:0 4px;font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.tags span{font-size:13px;font-weight:600;background:var(--soft);border-radius:999px;padding:3px 10px}
+.tags span.urgent{background:var(--warn-bg);color:var(--warn)}
+dl{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+dl div{display:grid;grid-template-columns:104px 1fr;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}
+dl div:first-child{border-top:0}
+dt{color:var(--mute);font-size:14px}
+dd{margin:0;overflow-wrap:anywhere}
+ul.checks{list-style:none;padding:0;margin:12px 0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ul.checks li{font-size:13px;font-weight:600;border-radius:8px;padding:6px 10px;background:var(--ok-bg);color:var(--ok)}
+ul.checks li.bad{background:var(--bad);color:#fff}
+.note{font-size:15px;padding:10px 14px;border-radius:10px;margin:12px 0}
 .note.bad{background:var(--bad-bg);color:var(--bad)}
-.note.ok{background:var(--ok-bg);color:var(--ok)}
 .note.warn{background:var(--warn-bg);color:var(--warn)}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-footer{color:var(--mute);font-size:14px;padding:18px 20px 40px}
-footer p{margin:6px 0;max-width:720px}
-@media (max-width:760px){ol.how,.body{grid-template-columns:1fr}.rows{border-right:0;border-bottom:1px solid var(--line);max-height:260px}.detail{padding:16px}}
+ul.done-list{list-style:none;padding:0;margin:0 0 12px}
+ul.done-list li{padding:8px 0;border-top:1px solid var(--line)}
+ul.done-list li::before{content:"✓ ";color:var(--ok);font-weight:600}
+.nav{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);border-radius:0 0 16px 16px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filters{display:flex;flex-wrap:wrap;gap:6px;padding:14px 14px 10px}
+.row{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 18px;font-weight:400}
+.row b{display:block;overflow-wrap:anywhere}
+.row span{font-size:13px;color:var(--mute)}
+footer{color:var(--mute);font-size:13px;padding-top:16px;padding-bottom:32px}
+footer p{margin:6px 0}
+@media (max-width:420px){ul.checks{grid-template-columns:1fr}dl div{grid-template-columns:1fr;gap:0}.step{padding:16px 14px 6px}}
 </style>
 </head>
 <body>
 <header class="wrap">
-  <h1>Support replies in English and French, fact-checked before anyone approves them</h1>
-  <p>Claude drafts each reply from the customer's records. Plain scripts check it. A person says yes or no. Nothing can be sent from here.</p>
-  <ol class="how">
-    <li><b>1. Look up</b>A script finds the customer's order, charges and policy.</li>
-    <li><b>2. Draft</b>Claude writes a short reply in the customer's language.</li>
-    <li><b>3. Check</b>Scripts test the draft. A person approves or returns it.</li>
-  </ol>
+  <h1>Support replies arrive ready to approve</h1>
+  <p>Follow one customer ticket from message to decision. Just press the blue button.</p>
 </header>
 
 <main class="wrap">
-  <section class="desk" aria-label="Demo support desk">
-    <div class="bar"><div class="filters" id="filters" role="group" aria-label="Filter tickets"></div><span id="stats">Loading tickets</span></div>
-    <div class="body">
-      <div class="rows" id="list"></div>
-      <div class="detail" id="detail" aria-live="polite"></div>
-    </div>
-  </section>
+  <section class="card" id="app" aria-label="Guided demo"><div class="step">Loading the demo</div></section>
 </main>
 
 <footer class="wrap">
-  <p>The scripts check numbers, dates, amounts, order status, promises and language. They can't judge every sentence, which is why a person reads each reply.</p>
-  <p>The 30 tickets are invented. Claude wrote the drafts in one recorded run, and the checks run live in your browser.</p>
+  <p>Demo: the 30 tickets and records are invented, and the drafts come from one recorded Claude run. Nothing can be sent from here.</p>
+  <p>The checks are pattern rules that run in your browser. They can't judge every sentence, so a person reads each reply.</p>
   <p><a href="https://github.com/josh3311/bilingual-triage-icm">Code on GitHub</a>. Built by Joshua Fowah in Ottawa.</p>
 </footer>
 
@@ -87,11 +95,15 @@ footer p{margin:6px 0;max-width:720px}
 <script>
 "use strict";
 const T = window.Triage;
-const state = { data: null, rows: [], selected: "T001", filter: "all", decisions: {}, originals: {} };
-const $ = (id) => document.getElementById(id);
+const state = { data: null, rows: [], id: "T001", view: "guide", step: 1, broken: false, filter: "all", decisions: {} };
+const app = document.getElementById("app");
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const money = (n) => Number(n).toFixed(2);
-const row = () => state.rows.find((r) => r.id === state.selected);
+const money = (n) => Number(n).toFixed(2) + " dollars";
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const day = (iso) => { const [, m, d] = String(iso).split("-").map(Number); return `${MONTHS[m - 1]} ${d}`; };
+const words = (s) => s.replace(/_/g, " ");
+const row = () => state.rows.find((r) => r.id === state.id);
+const PATH = ["Message", "Records", "Draft", "Checks", "Decide"];
 const FILTERS = [["all", "All"], ["EN", "English"], ["FR", "French"], ["human", "Needs a person"]];
 // Label shown for each check, and the script message it fails on.
 const CHECKS = [
@@ -107,87 +119,176 @@ const CHECKS = [
 ];
 const problemsFor = (r) => T.replyProblems(r, state.data.config, state.data.routing, state.data.words);
 const audit = () => T.audit(state.rows, state.data.config, state.data.routing, state.data.words);
-const visible = () => state.rows.filter((r) => state.filter === "all" || (state.filter === "human" && r.needs_human) || state.filter === r.language);
-const status = (r) => ({ approved: "Approved", returned: "Returned" }[state.decisions[r.id]] || "Waiting");
+const status = (r) => ({ approved: "Approved", returned: "Sent back" }[state.decisions[r.id]] || "Waiting");
+const language = (r) => (r.language === "FR" ? "French" : "English");
 
 // Change one fact in a draft, so a visitor can watch the checks catch it.
-function makeUpFact(draft, language) {
-  const swaps = language === "FR"
+function makeUpFact(draft, lang) {
+  const swaps = lang === "FR"
     ? [[/\b(\d{1,2})(er)? (janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)/, (m, d, er, month) => `${d} ${month === "juin" ? "juillet" : "juin"}`]]
     : [[/\b(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2})/, (m, month, d) => `${month === "June" ? "July" : "June"} ${d}`]];
   swaps.push([/(\d+)([.,]\d{2}) dollars/, (m, a, b) => `${Number(a) + 10}${b} dollars`]);
   for (const [pattern, change] of swaps) {
     if (pattern.test(draft)) return draft.replace(pattern, change);
   }
-  return draft + (language === "FR" ? " Nous avons annulé votre commande." : " We have cancelled your order.");
+  return draft + (lang === "FR" ? " Nous avons annulé votre commande." : " We have cancelled your order.");
+}
+
+// The words that differ between the real draft and the changed one.
+function difference(before, after) {
+  const a = before.split(" "), b = after.split(" ");
+  let start = 0, end = 0;
+  while (start < a.length && a[start] === b[start]) start++;
+  while (end < a.length - start && a[a.length - 1 - end] === b[b.length - 1 - end]) end++;
+  return { head: b.slice(0, start).join(" "), was: a.slice(start, a.length - end).join(" "), now: b.slice(start, b.length - end).join(" "), tail: b.slice(b.length - end).join(" ") };
 }
 
 function records(r) {
   const f = r.facts;
-  if (!f.customer) return `No customer record for ${esc(r.customer_id)}. A person has to confirm who this is.`;
-  const lines = [`Customer ${f.customer.id}, account ${f.customer.account_status === "locked" ? "locked since " + f.customer.locked_since : "active"}`];
-  if (f.order) {
-    const shipped = f.order.shipped_at ? (f.order.status === "shipped" ? "shipped " : f.order.status + ", shipped ") + f.order.shipped_at : f.order.status;
-    lines.push(`Order ${f.order.id}, ${money(f.order.total)} dollars, ${shipped}`);
-    if (f.order.status !== "processing") lines.push(`Tracking ${f.order.tracking_status.replace("_", " ")}, last update ${f.order.tracking_last_update}`);
+  if (!f.customer) return `<div class="note warn">No customer record matches ${esc(r.customer_id)}. The reply asks to confirm who this is instead of guessing.</div>`;
+  const list = [["Customer", `${f.customer.id}, account ${f.customer.account_status === "locked" ? "locked since " + day(f.customer.locked_since) : "active"}`]];
+  const o = f.order;
+  if (o) {
+    const shipped = o.shipped_at ? (o.status === "shipped" ? "shipped " : o.status + ", shipped ") + day(o.shipped_at) : words(o.status);
+    list.push(["Order", `${o.id}, ${money(o.total)}, ${shipped}`]);
+    if (o.status !== "processing") list.push(["Tracking", `${words(o.tracking_status)}, last update ${day(o.tracking_last_update)}`]);
   }
-  f.charges.forEach((c) => lines.push(`Charged ${money(c.amount)} on ${c.charged_at} (${c.kind.replace("_", " ")})`));
-  if (f.policy) lines.push(`Policy: ${f.policy.body}`);
-  return esc(lines.join("\n"));
+  f.charges.forEach((c) => list.push(["Charge", `${money(c.amount)} on ${day(c.charged_at)} (${words(c.kind)})`]));
+  if (f.policy) list.push(["Your policy", f.policy.body]);
+  return `<dl>${list.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
+}
+
+function checkList(problems) {
+  const items = CHECKS.map(([label, pattern]) => ({ label, failed: problems.some((p) => pattern.test(p)) }));
+  items.sort((x, y) => Number(y.failed) - Number(x.failed));
+  return `<ul class="checks">${items.map((c) => `<li class="${c.failed ? "bad" : ""}">${c.failed ? "✕" : "✓"} ${c.label}</li>`).join("")}</ul>`;
+}
+
+function path(step, finished) {
+  return `<ol class="path" aria-label="Progress">${PATH.map((name, i) => {
+    const n = i + 1;
+    const cls = n < step || finished ? "done" : n === step ? "now" : "";
+    return `<li class="${cls}" data-n="${n}"${cls === "now" ? ' aria-current="step"' : ""}>${name}</li>`;
+  }).join("")}</ol>`;
+}
+
+const next = (label, act) => `<button class="main" data-act="${act || "next"}">${label}</button>`;
+const back = () => `<button data-act="back">Back</button>`;
+const head = (title, why) => `<h2 tabindex="-1">${title}</h2><p class="why">${why}</p>`;
+
+function stepContent(r) {
+  const problems = problemsFor(r);
+  if (state.step === 1) return {
+    body: head("A customer writes in", "It is already sorted, so nobody has to work out who should take it.") +
+      `<div class="box"><h3>${esc(r.subject)}</h3>${esc(r.body)}</div>
+       <div class="tags"><span>${language(r)}</span><span>${esc(words(r.category))}</span><span>Goes to ${esc(r.team)}</span>${r.priority === "P1" ? '<span class="urgent">Urgent</span>' : ""}</div>`,
+    nav: next("Next: see their records"),
+  };
+  if (state.step === 2) return {
+    body: head("Their records are already pulled", "Your team doesn't have to search for the order, the charges or the policy.") + records(r),
+    nav: back() + next("Next: read the reply"),
+  };
+  if (state.step === 3) return {
+    body: head("Claude has written the reply", `Your team starts from a finished reply in ${language(r)}, written from those records. It has not been sent.`) +
+      `<div class="box draft">${esc(r.draft)}</div>`,
+    nav: back() + next("Next: check it"),
+  };
+  if (state.step === 4 && !state.broken) return {
+    body: head(problems.length ? "The checks stopped this reply" : "The reply passes all 9 checks", "Scripts compare it with the records, so your team isn't checking numbers and dates by hand.") + checkList(problems),
+    nav: back() + next("Next: watch a mistake get caught"),
+  };
+  if (state.step === 4) {
+    const wrong = makeUpFact(r.draft, r.language);
+    const d = difference(r.draft, wrong);
+    const changed = d.was ? `We changed “${esc(d.was)}” to “${esc(d.now)}” on purpose.` : `We added “${esc(d.now)}” on purpose.`;
+    const found = problemsFor(Object.assign({}, r, { draft: wrong }));
+    return {
+      body: head("The mistake is caught", `${changed} The check fails and the reply can't be approved.`) +
+        `<div class="box draft bad">${esc(d.head)} <mark>${esc(d.now)}</mark> ${esc(d.tail)}</div>` + checkList(found),
+      nav: back() + next("Next: make your decision"),
+    };
+  }
+  const locked = problems.length > 0 || audit().verdict !== "PASS";
+  return {
+    body: head("Your turn: approve it or send it back", "This is the only step left for your team: read and decide.") +
+      (r.needs_human ? `<div class="note warn"><b>Flagged for extra care.</b> ${esc(r.reason)}</div>` : "") +
+      (locked ? `<div class="note bad">A check failed, so approval is locked.</div>` : "") +
+      `<div class="box draft">${esc(r.draft)}</div>`,
+    nav: back() + `<button data-act="return">Send it back</button><button class="main" data-act="approve" ${locked ? "disabled" : ""}>Approve reply</button>`,
+  };
+}
+
+function finished(r) {
+  const decided = state.decisions[r.id];
+  const count = Object.keys(state.decisions).length;
+  const left = state.rows.length - count;
+  return {
+    body: head(decided === "approved" ? "Approved" : "Sent back", decided === "approved"
+      ? "A person would now send it from your own system. This demo sends nothing."
+      : "It would get a new draft. This demo does not write one.") +
+      `<h3>Done before anyone opened it</h3>
+       <ul class="done-list"><li>Sorted and sent to ${esc(r.team)}</li><li>${r.facts.customer ? "Records pulled" : "Missing record flagged"}</li><li>Reply drafted in ${language(r)}</li><li>9 checks run</li></ul>
+       <p>${count} of ${state.rows.length} tickets decided.</p>`,
+    nav: `<button data-act="queue">See all tickets</button>` + (left ? next("Next ticket", "ticket") : next("Start over", "reset")),
+  };
+}
+
+function queue() {
+  const a = audit();
+  const shown = state.rows.filter((r) => state.filter === "all" || (state.filter === "human" && r.needs_human) || state.filter === r.language);
+  const waiting = state.rows.length - Object.keys(state.decisions).length;
+  return `<div class="step">${head(`All ${state.rows.length} tickets`, `${waiting} waiting for a decision. Batch audit: ${a.passed_count} of ${a.sample_size} sampled drafts passed. Press a ticket to walk through it.`)}</div>
+    <div class="filters" role="group" aria-label="Filter tickets">${FILTERS.map(([k, label]) => `<button data-filter="${k}" aria-pressed="${state.filter === k}">${label}</button>`).join("")}</div>
+    <div>${shown.map((r) => `<button class="row" data-id="${r.id}"><b>${esc(r.subject)}</b><span>${language(r)}. ${esc(r.team)}${r.priority === "P1" ? ", urgent" : ""}. ${status(r)}</span></button>`).join("")}</div>
+    <div class="nav">${waiting ? next("Open the next waiting ticket", "ticket") : next("Start over", "reset")}</div>`;
 }
 
 function render() {
-  const a = audit();
-  const waiting = state.rows.filter((r) => !state.decisions[r.id]).length;
-  $("stats").textContent = `${waiting} of ${state.rows.length} waiting for approval. Audit ${a.verdict} ${a.passed_count}/${a.sample_size}`;
-  $("filters").innerHTML = FILTERS.map(([k, label]) => `<button data-filter="${k}" aria-pressed="${state.filter === k}">${label}</button>`).join("");
-  $("list").innerHTML = visible().map((r) => `<button class="row" data-id="${r.id}" aria-current="${r.id === state.selected}"><b>${esc(r.subject)}</b><span>${r.language}${r.priority === "P1" ? ", urgent" : ""}${r.needs_human ? ", needs a person" : ""}. ${status(r)}</span></button>`).join("");
-
+  if (state.view === "queue") { app.innerHTML = queue(); return; }
   const r = row();
-  const problems = problemsFor(r);
-  const changed = r.id in state.originals;
-  const locked = problems.length > 0 || a.verdict !== "PASS";
-  const decided = state.decisions[r.id];
-  $("detail").innerHTML = `
-    <h2>${esc(r.subject)}</h2>
-    <div class="meta">${r.id}. ${r.language === "FR" ? "French" : "English"}. Goes to ${esc(r.team)}${r.priority === "P1" ? ", urgent" : ""}.</div>
-    <h3>Customer message</h3><div class="box">${esc(r.body)}</div>
-    <h3>What the records say</h3><div class="box">${records(r)}</div>
-    <h3>Draft by Claude, not sent</h3><div class="box draft${problems.length ? " bad" : ""}" id="draft">${esc(r.draft)}</div>
-    <ul class="checks">${CHECKS.map(([label, pattern]) => { const failed = problems.some((p) => pattern.test(p)); return `<li class="${failed ? "bad" : ""}">${failed ? "✕" : "✓"} ${label}</li>`; }).join("")}</ul>
-    ${problems.length ? `<div class="note bad">Caught: ${esc(problems.join(". "))}. Approval is locked.</div>` : ""}
-    ${!problems.length && a.verdict !== "PASS" ? `<div class="note warn">Another draft failed the audit, so approval is locked until it is fixed.</div>` : ""}
-    ${decided ? `<div class="note ok">${decided === "approved" ? "Approved. A person would now send it from their own system." : "Returned for a new draft."}</div>` : ""}
-    <div class="actions">
-      <button class="main" data-act="approve" ${locked ? "disabled" : ""}>Approve</button>
-      <button data-act="return">Return</button>
-      ${changed ? `<button data-act="undo">Undo the made-up fact</button>` : `<button data-act="break">Try it: make up a fact</button>`}
-    </div>`;
+  const done = r.id in state.decisions;
+  const content = done ? finished(r) : stepContent(r);
+  const number = state.rows.indexOf(r) + 1;
+  app.innerHTML = `<div class="top"><span>Ticket ${number} of ${state.rows.length}: ${esc(r.subject)}</span><button class="link" data-act="queue">All tickets</button></div>
+    ${path(state.step, done)}<div class="step">${content.body}</div><div class="nav">${content.nav}</div>`;
 }
 
-document.addEventListener("click", (e) => {
+function open(id) { state.id = id; state.view = "guide"; state.step = 1; state.broken = false; }
+function nextWaiting() {
+  const at = state.rows.findIndex((r) => r.id === state.id);
+  const order = state.rows.slice(at + 1).concat(state.rows.slice(0, at + 1));
+  const found = order.find((r) => !(r.id in state.decisions));
+  if (found) open(found.id);
+}
+
+const ACTIONS = {
+  next() { if (state.step === 4 && !state.broken) state.broken = true; else { state.step++; state.broken = false; } },
+  back() { if (state.step === 4 && state.broken) state.broken = false; else if (state.step === 5) { state.step = 4; state.broken = true; } else state.step--; },
+  approve() { state.decisions[state.id] = "approved"; },
+  return() { state.decisions[state.id] = "returned"; },
+  ticket: nextWaiting,
+  queue() { state.view = "queue"; },
+  reset() { state.decisions = {}; state.filter = "all"; open(state.rows[0].id); },
+};
+
+app.addEventListener("click", (e) => {
   const button = e.target.closest("button");
   if (!button || button.disabled) return;
   const { id, filter, act } = button.dataset;
-  if (id) state.selected = id;
-  if (filter) {
-    state.filter = filter;
-    if (!visible().some((r) => r.id === state.selected)) state.selected = visible()[0].id;
-  }
-  if (act) {
-    const r = row();
-    if (act === "approve") state.decisions[r.id] = "approved";
-    if (act === "return") state.decisions[r.id] = "returned";
-    if (act === "break") { state.originals[r.id] = r.draft; r.draft = makeUpFact(r.draft, r.language); delete state.decisions[r.id]; }
-    if (act === "undo") { r.draft = state.originals[r.id]; delete state.originals[r.id]; delete state.decisions[r.id]; }
-  }
+  if (id) open(id);
+  if (filter) state.filter = filter;
+  if (act) ACTIONS[act]();
   render();
+  if (filter) return app.querySelector(`[data-filter="${filter}"]`).focus({ preventScroll: true });
+  const title = app.querySelector("h2");
+  if (title) title.focus({ preventScroll: true });
+  if (app.getBoundingClientRect().top < 0) app.scrollIntoView();
 });
 
 fetch("data/run.json")
   .then((response) => response.json())
   .then((data) => { state.data = data; state.rows = T.buildRows(data); render(); })
-  .catch((error) => { $("stats").textContent = `Could not load the tickets (${error.message}). Open this page through a web server, not as a file.`; });
+  .catch((error) => { app.innerHTML = `<div class="step">Could not load the tickets (${esc(error.message)}). Open this page through a web server, not as a file.</div>`; });
 </script>
 </body>
 </html>

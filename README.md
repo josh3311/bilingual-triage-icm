@@ -1,6 +1,6 @@
 # Bilingual support triage
 
-Support replies in English and French, fact-checked before a person approves them.
+**For Canadian support teams: replies in English and French, with proof you can check before sending.**
 
 **Live demo:** https://josh3311.github.io/bilingual-triage-icm/ (no sign in)
 

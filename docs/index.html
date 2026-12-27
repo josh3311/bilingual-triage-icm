@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bilingual support triage with a proof receipt</title>
-<meta name="description" content="Support replies in English and French where every sentence shows where it came from, before a person approves them.">
+<meta name="description" content="For Canadian support teams: replies in English and French, with proof you can check before sending.">
 <style>
 @font-face{font-family:"Bricolage";src:url(fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-display:swap}
 @font-face{font-family:"Plex";src:url(fonts/plex-400.woff2) format("woff2");font-weight:400;font-display:swap}
@@ -15,7 +15,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 "Plex",syste
 a{color:var(--blue)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 h1,h2,h3{font-family:"Bricolage",system-ui,sans-serif;margin:0;letter-spacing:-.015em;line-height:1.2;text-wrap:balance}
-h1{font-size:clamp(24px,5vw,34px);font-weight:600}
+h1{font-size:clamp(21px,5vw,30px);font-weight:600}
 h2{font-size:clamp(20px,4vw,25px);font-weight:600}
 h2:focus{outline:none}
 h3{font-size:17px;font-weight:600}
@@ -33,7 +33,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px 6px 18px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
 .top span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .top button{flex:none;font-size:14px}
-ol.path{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);margin:0;padding:14px 8px 0}
+ol.path{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);margin:0;padding:14px 8px 0}
 ol.path li{text-align:center;font-size:12px;color:var(--mute);position:relative}
 ol.path li::before{content:attr(data-n);display:block;width:28px;height:28px;line-height:26px;margin:0 auto 4px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-weight:600;position:relative;z-index:1}
 ol.path li+li::after{content:"";position:absolute;top:14px;right:calc(50% + 16px);width:calc(100% - 32px);height:2px;background:var(--line)}
@@ -42,36 +42,24 @@ ol.path li.now{color:var(--text);font-weight:600}
 ol.path li.now::before{background:var(--blue);border-color:var(--blue);color:#fff}
 ol.path li.done::after,ol.path li.now::after{background:var(--blue)}
 .step{padding:18px 18px 8px}
-.why{background:var(--soft);border-radius:10px;padding:10px 14px;margin:12px 0 16px}
+.why{margin:8px 0 14px;color:var(--mute)}
 .box{border:1px solid var(--line);border-radius:12px;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
 .box h3{margin-bottom:6px;white-space:normal}
-.box.draft{border-color:#8ec3d2;background:#f1f9fb}
-.used{font-size:14px;color:var(--mute);margin:10px 0 12px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
 .tags span{font-size:13px;font-weight:600;background:var(--soft);border-radius:999px;padding:3px 10px}
 .tags span.urgent{background:var(--warn-bg);color:var(--warn)}
-dl{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-dl div{display:grid;grid-template-columns:104px 1fr;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}
-dl div:first-child{border-top:0}
-dt{color:var(--mute);font-size:14px}
-dd{margin:0;overflow-wrap:anywhere}
-ol.receipt{list-style:none;padding:0;margin:0 0 12px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-ol.receipt li{padding:12px 14px;border-top:1px dashed var(--line);overflow-wrap:anywhere}
-ol.receipt li:first-child{border-top:0}
-ol.receipt li p{margin:0}
-ol.receipt .proof{margin:6px 0 0;padding-left:10px;border-left:3px solid #8ec3d2;font-size:14px;color:var(--mute)}
-ol.receipt .proof b{color:var(--text);font-weight:600}
-ol.receipt .state{margin-top:6px;font-size:13px;font-weight:600;color:var(--ok)}
-ol.receipt .state.read{color:var(--blue)}
-ol.receipt li.plain{color:var(--mute);font-size:14px}
-ol.receipt li.bad{background:var(--bad-bg)}
-ol.receipt li.bad .state{color:var(--bad)}
+ol.reply{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px}
+ol.reply li{border-radius:10px;padding:10px 12px;border-left:5px solid var(--ok);background:var(--ok-bg);overflow-wrap:anywhere}
+ol.reply li p{margin:0}
+ol.reply .proof{margin-top:4px;font-size:13px;color:var(--mute)}
+ol.reply .proof b{color:var(--ok)}
+ol.reply li.plain{border-left-color:var(--line);background:none;color:var(--mute);font-size:14px;padding-top:2px;padding-bottom:2px}
+ol.reply li.bad{border-left-color:var(--bad);background:var(--bad-bg)}
+ol.reply li.bad .proof,ol.reply li.bad .proof b{color:var(--bad);font-weight:600}
+.locked{background:var(--bad);color:#fff;border-radius:10px;padding:10px 14px;font-weight:600;margin:0 0 12px}
 .note{font-size:15px;padding:10px 14px;border-radius:10px;margin:12px 0}
-.note.bad{background:var(--bad-bg);color:var(--bad)}
 .note.warn{background:var(--warn-bg);color:var(--warn)}
-ul.done-list{list-style:none;padding:0;margin:0 0 12px}
-ul.done-list li{padding:8px 0;border-top:1px solid var(--line)}
-ul.done-list li::before{content:"✓ ";color:var(--ok);font-weight:600}
+.fine{font-size:14px;color:var(--mute);margin:0 0 12px}
 .nav{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);border-radius:0 0 16px 16px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .filters{display:flex;flex-wrap:wrap;gap:6px;padding:14px 14px 10px}
 .row{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 18px;font-weight:400}
@@ -79,13 +67,13 @@ ul.done-list li::before{content:"✓ ";color:var(--ok);font-weight:600}
 .row span{font-size:13px;color:var(--mute)}
 footer{color:var(--mute);font-size:13px;padding-top:16px;padding-bottom:32px}
 footer p{margin:6px 0}
-@media (max-width:420px){dl div{grid-template-columns:1fr;gap:0}.step{padding:16px 14px 6px}}
+@media (max-width:420px){.step{padding:16px 14px 6px}}
 </style>
 </head>
 <body>
 <header class="wrap">
-  <h1>Don't trust the AI. Check the receipt.</h1>
-  <p>You are the support worker. A customer wrote in, Claude drafted a reply, and every sentence shows where it came from. Just press the blue button.</p>
+  <h1>For Canadian support teams: replies in English and French, with proof you can check before sending.</h1>
+  <p><b style="color:var(--ok)">Green</b> has a source. <b style="color:var(--bad)">Red</b> has none, so it can't be sent.</p>
 </header>
 
 <main class="wrap">
@@ -93,8 +81,7 @@ footer p{margin:6px 0}
 </main>
 
 <footer class="wrap">
-  <p>Demo: the 30 tickets and records are invented, the approved answers are made up, and the drafts come from one recorded Claude run. Nothing can be sent from here.</p>
-  <p>The checks are pattern rules that run in your browser. They confirm each sentence names a source and that its numbers and dates are in it. They can't tell whether the words mean the same thing, so a person reads each reply.</p>
+  <p>A demo with made-up customers and answers. Claude wrote the replies in a recorded run. Nothing can be sent.</p>
   <p><a href="https://github.com/josh3311/bilingual-triage-icm">Code on GitHub</a>. Built by Joshua Fowah in Ottawa.</p>
 </footer>
 
@@ -102,17 +89,15 @@ footer p{margin:6px 0}
 <script>
 "use strict";
 const T = window.Triage;
-const state = { data: null, rows: [], id: "T001", view: "guide", step: 1, broken: false, filter: "all", decisions: {} };
+const state = { data: null, rows: [], id: "T001", view: "guide", step: 1, filter: "all", decisions: {} };
 const app = document.getElementById("app");
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const money = (n) => Number(n).toFixed(2) + " dollars";
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const day = (iso) => { const [, m, d] = String(iso).split("-").map(Number); return `${MONTHS[m - 1]} ${d}`; };
 const words = (s) => s.replace(/_/g, " ");
 const row = () => state.rows.find((r) => r.id === state.id);
-const PATH = ["Message", "Records", "Reply", "Receipt", "Decide"];
+const PATH = ["Question", "Proof", "No proof", "Decide"];
 const FILTERS = [["all", "All"], ["EN", "English"], ["FR", "French"], ["human", "Needs a person"]];
-const CHECK_COUNT = 11;
 // The example of an unsupported sentence. We wrote it, not Claude.
 const MADE_UP = { EN: "We will add a credit to your account.", FR: "Nous ajouterons un crédit à votre compte." };
 const problemsFor = (r) => T.replyProblems(r, state.data.config, state.data.routing, state.data.words, state.data.answers);
@@ -127,48 +112,33 @@ function withMadeUp(r) {
   return Object.assign({}, r, { draft: sentences.join(" ") });
 }
 
-function records(r) {
-  const f = r.facts;
-  if (!f.customer) return `<div class="note warn">No customer record matches ${esc(r.customer_id)}. The reply asks to confirm who this is instead of guessing.</div>`;
-  const list = [["Customer", `${f.customer.id}, account ${f.customer.account_status === "locked" ? "locked since " + day(f.customer.locked_since) : "active"}`]];
-  const o = f.order;
-  if (o) {
-    const shipped = o.shipped_at ? (o.status === "shipped" ? "shipped " : o.status + ", shipped ") + day(o.shipped_at) : words(o.status);
-    list.push(["Order", `${o.id}, ${money(o.total)}, ${shipped}`]);
-    if (o.status !== "processing") list.push(["Tracking", `${words(o.tracking_status)}, last update ${day(o.tracking_last_update)}`]);
-  }
-  f.charges.forEach((c) => list.push(["Charge", `${money(c.amount)} on ${day(c.charged_at)} (${words(c.kind)})`]));
-  return `<dl>${list.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
+// One short line saying where a sentence came from.
+function proofLine(proof) {
+  const records = {};
+  const other = [];
+  proof.forEach((p) => {
+    if (/^(order|charge|customer)\./.test(p.ref)) {
+      const text = p.text.replace(/\d{4}-\d{2}-\d{2}/g, day).replace(/, (Order payment|Service fee)$/i, "");
+      records[text] = (records[text] || 0) + 1;
+    } else if (p.ref === "ticket") other.push("the customer's own message");
+    else if (p.ref === "HOLD") other.push("the holding note, used when no answer fits");
+    else if (p.ref.startsWith("STD-")) other.push("a standard next-step line");
+    else other.push(`approved answer ${p.ref.split(".")[0]}: “${p.text}”`);
+  });
+  const list = Object.entries(records).map(([text, n]) => (n > 1 ? `${n} × ${text}` : text));
+  if (list.length) other.unshift("your records: " + list.join(", "));
+  return other.join(" + ");
 }
 
-// Which approved answer the reply was written from.
-function answerUsed(r) {
-  const used = state.data.answers.entries[r.answer_used];
-  if (!used) return `<div class="note warn"><b>Answer used: none.</b> No approved answer covers this, so Claude did not guess. The reply only says a person will read it.</div>`;
-  return `<p class="used">Answer used: ${esc(r.answer_used)} ${esc(used.title)}. Found through answers/mapping.md.</p>`;
+function replyView(r) {
+  return `<ol class="reply">${T.receiptRows(r, state.data.answers).map((row) => {
+    if (row.plain) return `<li class="plain"><p>${esc(row.sentence)}</p></li>`;
+    const proof = row.problem
+      ? `<b>✕ No proof</b>`
+      : `<b>✓</b> From ${esc(proofLine(row.proof))}`;
+    return `<li class="${row.problem ? "bad" : ""}"><p>${esc(row.sentence)}</p><p class="proof">${proof}</p></li>`;
+  }).join("")}</ol>`;
 }
-
-function proofName(ref) {
-  if (/^(order|charge|customer)\./.test(ref)) return "Customer record";
-  if (ref === "ticket") return "Customer's message";
-  if (ref === "HOLD") return "Holding note";
-  if (ref.startsWith("STD-")) return "Standard line";
-  return "Approved answer " + ref.split(".")[0];
-}
-
-const readable = (text) => text.replace(/\d{4}-\d{2}-\d{2}/g, day);
-
-function receiptLine(row) {
-  if (row.plain) return `<li class="plain"><p>${esc(row.sentence)}</p><p class="state read">Greeting or sign-off, needs no proof</p></li>`;
-  const proof = row.proof.map((p) => `<p class="proof"><b>${proofName(p.ref)}:</b> ${esc(readable(p.text))}</p>`).join("");
-  const numbered = /\d/.test(row.sentence);
-  const verdict = row.problem
-    ? `<p class="state">✕ ${row.proof.length ? "Its proof does not back it up" : "No proof"}. Approval is locked.</p>`
-    : `<p class="state ${numbered ? "" : "read"}">${numbered ? "✓ Numbers and dates match the source" : "Source named. Read it to compare."}</p>`;
-  return `<li class="${row.problem ? "bad" : ""}"><p>${esc(row.sentence)}</p>${proof}${verdict}</li>`;
-}
-
-const receiptList = (rows) => `<ol class="receipt">${rows.map(receiptLine).join("")}</ol>`;
 
 function path(step, finished) {
   return `<ol class="path" aria-label="Progress">${PATH.map((name, i) => {
@@ -180,71 +150,48 @@ function path(step, finished) {
 
 const next = (label, act) => `<button class="main" data-act="${act || "next"}">${label}</button>`;
 const back = () => `<button data-act="back">Back</button>`;
-const head = (title, why) => `<h2 tabindex="-1">${title}</h2><p class="why">${why}</p>`;
+const head = (title, why) => `<h2 tabindex="-1">${title}</h2>` + (why ? `<p class="why">${why}</p>` : "");
 
 function stepContent(r) {
-  const problems = problemsFor(r);
   if (state.step === 1) return {
-    body: head("A customer writes in", "It is already sorted, so nobody has to work out who should take it.") +
+    body: head("A customer asks") +
       `<div class="box"><h3>${esc(r.subject)}</h3>${esc(r.body)}</div>
-       <div class="tags"><span>${language(r)}</span><span>${esc(words(r.category))}</span><span>Goes to ${esc(r.team)}</span>${r.priority === "P1" ? '<span class="urgent">Urgent</span>' : ""}</div>`,
-    nav: next("Next: see their records"),
+       <div class="tags"><span>${language(r)}</span><span>${esc(words(r.category))}</span>${r.priority === "P1" ? '<span class="urgent">Urgent</span>' : ""}</div>`,
+    nav: next("Show the AI's reply"),
   };
-  if (state.step === 2) return {
-    body: head("Their records are already pulled", "Your team doesn't have to search for the order or the charges.") + records(r),
-    nav: back() + next("Next: read the reply"),
-  };
-  if (state.step === 3) return {
-    body: head(r.answer_used === "NONE" ? "No approved answer, so a person takes it" : "Claude has written the reply", r.answer_used === "NONE"
-      ? `This is only the fixed holding note in ${language(r)}. It has not been sent.`
-      : `It is in ${language(r)}, built from your company's approved answer and this customer's records. It has not been sent.`) +
-      `<div class="box draft">${esc(r.draft)}</div>` + answerUsed(r),
-    nav: back() + next("Next: see the receipt"),
-  };
-  if (state.step === 4 && !state.broken) return {
-    body: head("The receipt", "Under each sentence is where it came from. Read the two together.") +
-      receiptList(T.receiptRows(r, state.data.answers)) +
-      (problems.length
-        ? `<div class="note bad">A check failed, so approval is locked.</div>`
-        : `<div class="note warn">All ${CHECK_COUNT} checks passed. They can't tell whether a sentence means the same as its source. That part is yours.</div>`),
-    nav: back() + next("Next: slip in a made-up sentence"),
-  };
-  if (state.step === 4) {
-    const changed = withMadeUp(r);
-    const rows = T.receiptRows(changed, state.data.answers);
-    const others = problemsFor(changed).filter((p) => !/proof/.test(p));
-    const backed = rows.filter((row) => !row.plain && !row.problem).length;
+  if (state.step === 2) {
+    const none = r.answer_used === "NONE";
     return {
-      body: head("No proof, no approval", "We swapped in one sentence that nothing supports. We wrote it, not Claude.") +
-        receiptList(rows.filter((row) => row.problem)) +
-        `<p>${backed === 1 ? "1 other sentence still has its" : backed ? `The other ${backed} sentences still have their` : "No other sentence needed"} proof.</p>` +
-        (others.length ? "" : `<div class="note warn">It has no wrong date and no banned word, so the other checks let it through. Only the receipt catches it.</div>`),
-      nav: back() + `<button disabled>Approve (locked)</button>` + next("Next: make your decision"),
+      body: head(none ? "No answer fits, so a person takes it" : "Every sentence shows its source",
+        none ? "The AI does not guess. It only says someone will read the message." : "") +
+        replyView(r) +
+        `<p class="fine">The check matches numbers and dates to the source. You judge the meaning.</p>`,
+      nav: back() + next("Now add a made-up sentence"),
     };
   }
-  const locked = problems.length > 0 || audit().verdict !== "PASS";
-  const lines = T.receiptRows(r, state.data.answers).filter((row) => !row.plain);
+  if (state.step === 3) return {
+    body: head("No proof, can't send", "We added this one, not the AI.") +
+      replyView(withMadeUp(r)) + `<div class="locked">Sending is locked</div>`,
+    nav: back() + next("Remove it"),
+  };
+  const locked = problemsFor(r).length > 0 || audit().verdict !== "PASS";
   return {
-    body: head("Your turn: approve it or send it back", "You are back to Claude's real reply. Read it and decide.") +
-      (r.needs_human ? `<div class="note warn"><b>Flagged for extra care.</b> ${esc(r.reason)}</div>` : "") +
-      (locked ? `<div class="note bad">A check failed, so approval is locked.</div>` : "") +
-      `<div class="box draft">${esc(r.draft)}</div>
-      <p class="used">Receipt: ${lines.filter((row) => !row.problem).length} of ${lines.length} sentences have proof. The greeting and sign-off need none.</p>`,
+    body: head(locked ? "A check failed" : "All green. You decide.") +
+      (r.needs_human ? `<div class="note warn"><b>Take extra care.</b> ${esc(r.reason)}</div>` : "") +
+      replyView(r),
     nav: back() + `<button data-act="return">Send it back</button><button class="main" data-act="approve" ${locked ? "disabled" : ""}>Approve reply</button>`,
   };
 }
 
 function finished(r) {
-  const decided = state.decisions[r.id];
+  const approved = state.decisions[r.id] === "approved";
   const count = Object.keys(state.decisions).length;
   const left = state.rows.length - count;
   return {
-    body: head(decided === "approved" ? "Approved" : "Sent back", decided === "approved"
-      ? "A person would now send it from your own system. This demo sends nothing."
-      : "It would get a new draft. This demo does not write one.") +
-      `<h3>Done before anyone opened it</h3>
-       <ul class="done-list"><li>Sorted and sent to ${esc(r.team)}</li><li>${r.facts.customer ? "Records pulled" : "Missing record flagged"}</li><li>Reply drafted in ${language(r)}</li><li>Receipt built and ${CHECK_COUNT} checks run</li></ul>
-       <p>${count} of ${state.rows.length} tickets decided.</p>`,
+    body: head(approved ? "Approved" : "Sent back", approved
+      ? "Your team would now send it. This demo sends nothing."
+      : "It would get a new reply. This demo does not write one.") +
+      `<p class="fine">${count} of ${state.rows.length} tickets decided.</p>`,
     nav: `<button data-act="queue">See all tickets</button>` + (left ? next("Next ticket", "ticket") : next("Start over", "reset")),
   };
 }
@@ -253,7 +200,7 @@ function queue() {
   const a = audit();
   const shown = state.rows.filter((r) => state.filter === "all" || (state.filter === "human" && r.needs_human) || state.filter === r.language);
   const waiting = state.rows.length - Object.keys(state.decisions).length;
-  return `<div class="step">${head(`All ${state.rows.length} tickets`, `${waiting} waiting for a decision. Batch audit: ${a.passed_count} of ${a.sample_size} sampled drafts passed. Press a ticket to walk through it.`)}</div>
+  return `<div class="step">${head(`All ${state.rows.length} tickets`, `${waiting} waiting. ${a.passed_count} of ${a.sample_size} sample replies passed the checks.`)}</div>
     <div class="filters" role="group" aria-label="Filter tickets">${FILTERS.map(([k, label]) => `<button data-filter="${k}" aria-pressed="${state.filter === k}">${label}</button>`).join("")}</div>
     <div>${shown.map((r) => `<button class="row" data-id="${r.id}"><b>${esc(r.subject)}</b><span>${language(r)}. ${esc(r.team)}${r.priority === "P1" ? ", urgent" : ""}. ${status(r)}</span></button>`).join("")}</div>
     <div class="nav">${waiting ? next("Open the next waiting ticket", "ticket") : next("Start over", "reset")}</div>`;
@@ -269,7 +216,7 @@ function render() {
     ${path(state.step, done)}<div class="step">${content.body}</div><div class="nav">${content.nav}</div>`;
 }
 
-function open(id) { state.id = id; state.view = "guide"; state.step = 1; state.broken = false; }
+function open(id) { state.id = id; state.view = "guide"; state.step = 1; }
 function nextWaiting() {
   const at = state.rows.findIndex((r) => r.id === state.id);
   const order = state.rows.slice(at + 1).concat(state.rows.slice(0, at + 1));
@@ -278,8 +225,8 @@ function nextWaiting() {
 }
 
 const ACTIONS = {
-  next() { if (state.step === 4 && !state.broken) state.broken = true; else { state.step++; state.broken = false; } },
-  back() { if (state.step === 4 && state.broken) state.broken = false; else if (state.step === 5) { state.step = 4; state.broken = true; } else state.step--; },
+  next() { state.step++; },
+  back() { state.step--; },
   approve() { state.decisions[state.id] = "approved"; },
   return() { state.decisions[state.id] = "returned"; },
   ticket: nextWaiting,

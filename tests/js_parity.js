@@ -12,6 +12,18 @@ const replyProblems = rows.map((r) => T.replyProblems(r, data.config, data.routi
 // A draft that invents an amount must fail the fact check in JavaScript too.
 const t1 = rows.find((r) => r.id === "T001");
 const invented = T.groundingProblems(Object.assign({}, t1, { draft: t1.draft.replace("64.50", "74.50") }));
+// The other fact rules, in both languages, must also match Python.
+const variant = (id, from, to) => {
+  const row = rows.find((r) => r.id === id);
+  return T.groundingProblems(Object.assign({}, row, { draft: from ? row.draft.replace(from, to) : row.draft + to }));
+};
+const caught = [
+  variant("T001", "November 1", "March 1"),
+  variant("T002", "30 octobre", "30 juin"),
+  variant("T001", "64.50 dollars", "1 dollars"),
+  variant("T001", "", " We have cancelled your order."),
+  variant("T002", "", " Nous avons annulé votre commande."),
+];
 const rnd = T.mulberry32(42);
 console.log(JSON.stringify({
   languages: rows.map((r) => r.language),
@@ -24,5 +36,6 @@ console.log(JSON.stringify({
   reply_problem_count: replyProblems.filter((p) => p.length).length,
   bad_ticket_reasons: badOut,
   invented_problems: invented,
+  caught: caught,
   random: [rnd(), rnd(), rnd()].map((x) => Number(x.toFixed(6))),
 }));

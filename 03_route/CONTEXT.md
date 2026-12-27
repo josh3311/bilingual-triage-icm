@@ -1,6 +1,6 @@
 # 03_route
 
-Desk 3. Send each ticket to the right team. This is a lookup, not thinking, so a table does it and no AI is needed.
+Sends each ticket to one team using a lookup table. No AI.
 
 ## 1. Task
 For each ticket, look up its `category` in `data/routing_table.json` and write the matching team. Carry the priority forward so the team can see urgent work first.

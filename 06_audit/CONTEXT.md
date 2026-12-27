@@ -1,6 +1,6 @@
 # 06_audit
 
-Desk 6. The teacher who checks the homework. A script samples tickets from the whole run and says PASS or FAIL. The AI does not grade itself.
+A script checks a fixed sample of 20 tickets and says PASS or FAIL. No AI.
 
 ## 1. Task
 Pick 20 tickets from the run. Check each one end to end across all five stage files. Print PASS or FAIL. Then stop and wait for a person.
@@ -29,7 +29,6 @@ The 8 checks per sampled ticket:
 
 ## 5. Done when
 `audit_sample.py` prints `AUDIT PASS 20/20`. PASS needs all 20. The checks are exact rules, so 19 of 20 means a real bug, not noise.
-(Review note for Josh: 20 of 20 is my choice. Trove used 95 percent because flyers need human comparison. Change it if you disagree.)
 
 ## 6. Do not
 - MUST NOT hide a failure or reword it as a pass.

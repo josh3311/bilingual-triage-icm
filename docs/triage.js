@@ -193,6 +193,31 @@
     return (text.match(/\d+(?:[.,]\d+)?/g) || []).map(normalizeNumber);
   }
 
+  const MONTHS = {
+    january: 1, february: 2, march: 3, april: 4, may: 5, june: 6, july: 7, august: 8,
+    september: 9, october: 10, november: 11, december: 12,
+    janvier: 1, "février": 2, mars: 3, avril: 4, mai: 5, juin: 6, juillet: 7, "août": 8,
+    septembre: 9, octobre: 10, novembre: 11, "décembre": 12,
+  };
+  const EN_DATE = /\b(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2})(?:st|nd|rd|th)?\b/gi;
+  const FR_DATE = /\b(\d{1,2})(?:er)? (janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)/gi;
+  const ISO_DATE = /\b\d{4}-(\d{2})-(\d{2})\b/g;
+  const AMOUNT = /\$ ?(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?) ?(?:dollars?\b|\$)/gi;
+  const ACTION = /\b(?:we have|we've|has been|have been) (?:already )?(?:cancell?ed|refunded|processed|issued|unlocked|reset|replaced|reshipped|updated|changed|fixed|opened)\b|(?:nous avons|a été|ont été) (?:déjà )?(?:annulé|remboursé|débloqué|réinitialisé|remplacé|mis à jour|modifié|corrigé|ouvert)/i;
+
+  const pad = (n) => String(n).padStart(2, "0");
+  function datesIn(text) {
+    const found = new Set();
+    for (const m of text.matchAll(EN_DATE)) found.add(pad(MONTHS[m[1].toLowerCase()]) + "-" + pad(Number(m[2])));
+    for (const m of text.matchAll(FR_DATE)) found.add(pad(MONTHS[m[2].toLowerCase()]) + "-" + pad(Number(m[1])));
+    for (const m of text.matchAll(ISO_DATE)) found.add(m[1] + "-" + m[2]);
+    return found;
+  }
+
+  function amountsIn(text) {
+    return new Set(Array.from(text.matchAll(AMOUNT), (m) => normalizeNumber(m[1] || m[2])));
+  }
+
   function factText(facts) {
     const omitId = (o) => {
       const copy = Object.assign({}, o || {});
@@ -215,6 +240,15 @@
     const allowed = new Set(numbersIn(factText(facts)).concat(numbersIn((item.subject || "") + " " + (item.body || ""))));
     const unknown = Array.from(new Set(numbersIn(draft).filter((n) => !allowed.has(n)))).sort();
     if (unknown.length) found.push("number not in the records or the ticket: " + unknown.join(", "));
+    const source = factText(facts) + " " + (item.subject || "") + " " + (item.body || "");
+    const sourceDates = datesIn(source);
+    const wrongDates = Array.from(datesIn(draft)).filter((d) => !sourceDates.has(d)).sort();
+    if (wrongDates.length) found.push("date not in the records or the ticket (month-day): " + wrongDates.join(", "));
+    const money = (facts.charges || []).map((c) => c.amount).concat(facts.order ? [facts.order.total] : []);
+    const allowedAmounts = new Set(money.map((a) => normalizeNumber(String(a))).concat(Array.from(amountsIn(source))));
+    const wrongAmounts = Array.from(amountsIn(draft)).filter((a) => !allowedAmounts.has(a)).sort();
+    if (wrongAmounts.length) found.push("amount not in the records or the ticket: " + wrongAmounts.join(", "));
+    if (ACTION.test(draft)) found.push("says an action was already taken");
     for (const [pattern, label, supported] of CLAIMS) {
       if (pattern.test(draft) && !supported(facts)) found.push("claims '" + label + "' but the records do not say so");
     }

@@ -1,6 +1,6 @@
 # 04_lookup
 
-Desk 4. The filing cabinet. Find what the company's records say about this customer, this order and this topic, before anyone writes a reply. No AI is involved, because finding a record is an exact job.
+Finds the customer, order, charges and policy in the records before a reply is written. No AI.
 
 ## 1. Task
 For each routed ticket, look up the customer, the order it is about, that order's charges, and the one policy article that fits. Save what was found next to the ticket. If there is no customer record, say so and flag the ticket for a person.

@@ -1,6 +1,6 @@
 # 05_reply
 
-Desk 5. Write a DRAFT reply in the customer's own language, using only the facts the lookup found. A person approves it later. This is where the human gate begins.
+Claude drafts a reply in the customer's language from the looked up facts. A person approves it later.
 
 ## 1. Task
 For each ticket, write one draft reply. English tickets get English drafts. French tickets get French drafts. Set the status to `waiting_for_approval`. Do not send anything.
@@ -14,7 +14,7 @@ For each ticket, write one draft reply. English tickets get English drafts. Fren
 ## 4. Scripts used
 | Script | What it checks | Prints |
 |---|---|---|
-| `scripts/check_reply.py` | Draft is not empty and is 3 to 5 sentences. Draft language matches the ticket `language` (same French versus English word count method as stage 1). Draft contains none of the banned promise phrases in `data/categories.json`. Draft names no team from the routing table and shows no priority label. Every number, date and amount in the draft is in the facts or the ticket. A claim such as "in transit", "delivered" or "account locked" matches the records. A billing or delivery draft names the order. Status is `waiting_for_approval`. | `OK` or `BAD <id>: <reason>` per ticket |
+| `scripts/check_reply.py` | Draft is not empty and is 3 to 5 sentences. Draft language matches the ticket `language` (same French versus English word count method as stage 1). Draft contains none of the banned promise phrases in `data/categories.json`. Draft names no team from the routing table and shows no priority label. Every number, date and amount in the draft is in the facts or the ticket. A claim such as "in transit", "delivered" or "account locked" matches the records. The draft does not say an action was already taken. A billing or delivery draft names the order. Status is `waiting_for_approval`. | `OK` or `BAD <id>: <reason>` per ticket |
 | `scripts/count_check.py 05` | Tickets in equals drafts out | `COUNT OK 30 = 30` or `COUNT FAIL` |
 
 ## 5. Done when

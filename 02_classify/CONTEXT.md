@@ -1,6 +1,6 @@
 # 02_classify
 
-Desk 2. The first thinking desk. Decide what kind of problem this is and how urgent it is. A script then checks the answer is allowed.
+Claude picks a category and a priority. A script checks the answer is allowed.
 
 ## 1. Task
 For each ticket, make two decisions: a category and a priority. Also flag any ticket the skill is unsure about.

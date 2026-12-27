@@ -181,6 +181,23 @@ class TestGrounding(unittest.TestCase):
         item["draft"] = item["draft"].replace("order 5521", "your order")
         self.assertIn("5521", " ".join(grounding.problems(item)))
 
+    def test_a_wrong_month_is_caught_in_english_and_french(self):
+        for ticket_id, real, wrong in [("T001", "November 1", "March 1"), ("T002", "30 octobre", "30 juin")]:
+            item = self.items[ticket_id]
+            item["draft"] = item["draft"].replace(real, wrong)
+            self.assertIn("date not in the records", " ".join(grounding.problems(item)), ticket_id)
+
+    def test_an_amount_borrowed_from_a_date_is_caught(self):
+        item = self.items["T001"]
+        item["draft"] = item["draft"].replace("64.50 dollars", "1 dollars")
+        self.assertIn("amount not in the records", " ".join(grounding.problems(item)))
+
+    def test_a_claim_that_something_was_already_done_is_caught(self):
+        for ticket_id, sentence in [("T001", " We have cancelled your order."), ("T002", " Nous avons annulé votre commande.")]:
+            item = self.items[ticket_id]
+            item["draft"] += sentence
+            self.assertIn("already taken", " ".join(grounding.problems(item)), ticket_id)
+
     def test_amounts_match_by_value_not_by_spelling(self):
         self.assertEqual(grounding.normalize("54,00"), grounding.normalize("54.0"))
 
@@ -249,6 +266,13 @@ class TestJavaScriptParity(unittest.TestCase):
         self.assertEqual(js["facts"], [i["facts"] for i in load_json(ROOT / "runs" / RUN / "04_lookup.json")])
         self.assertEqual(js["needs_human"], [i["needs_human"] for i in load_json(ROOT / "runs" / RUN / "04_lookup.json")])
         self.assertEqual(js["invented_problems"], grounding.problems({**items[0], "draft": items[0]["draft"].replace("64.50", "74.50")}))
+        by_id = {i["id"]: i for i in items}
+        cases = [("T001", "November 1", "March 1"), ("T002", "30 octobre", "30 juin"), ("T001", "64.50 dollars", "1 dollars"),
+                 ("T001", "", " We have cancelled your order."), ("T002", "", " Nous avons annulé votre commande.")]
+        expected = [grounding.problems({**by_id[i], "draft": by_id[i]["draft"].replace(a, b) if a else by_id[i]["draft"] + b})
+                    for i, a, b in cases]
+        self.assertTrue(all(expected))
+        self.assertEqual(js["caught"], expected)
         _, rejected = validate_all(load_json(ROOT / "tests" / "bad_tickets.json"))
         self.assertEqual([r for r in js["bad_ticket_reasons"] if r], [r["reason"] for r in rejected])
         self.assertEqual(js["random"], [0.601104, 0.448291, 0.852466])

@@ -1,8 +1,11 @@
 """Check that a draft only states facts the records or the ticket back up. No AI involved.
 Rules:
 1. Every number in the draft (amounts, days, order numbers) must appear in the records for that ticket or in the ticket text.
-2. Status claims (in transit, delivered, account locked) must match the records.
-3. For billing and delivery tickets with an order on record, the draft must name the order number.
+2. Every date ("November 1", "3 novembre") must be a date in the records, the policy or the ticket.
+3. Every amount ("64.50 dollars") must be a charge, an order total, or an amount from the policy or the ticket.
+4. Status claims (in transit, delivered, account locked, not shipped) must match the records.
+5. The draft may not say an action was already taken ("we have cancelled your order").
+6. For billing and delivery tickets with an order on record, the draft must name the order number.
 """
 import json
 import re
@@ -16,6 +19,35 @@ CLAIMS = [
     (re.compile(r"account (?:is|was|has been) locked|compte (?:est|a été) (?:bloqué|verrouillé)", re.I), "account locked", lambda f: bool(f["customer"]) and f["customer"]["account_status"] == "locked"),
     (re.compile(r"\b(?:has|have) not shipped\b|pas encore été expédié|pas encore expédié", re.I), "not shipped yet", lambda f: bool(f["order"]) and f["order"]["status"] == "processing"),
 ]
+
+
+MONTHS = {
+    "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6, "july": 7, "august": 8,
+    "september": 9, "october": 10, "november": 11, "december": 12,
+    "janvier": 1, "février": 2, "mars": 3, "avril": 4, "mai": 5, "juin": 6, "juillet": 7, "août": 8,
+    "septembre": 9, "octobre": 10, "novembre": 11, "décembre": 12,
+}
+EN_DATE = re.compile(r"\b(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2})(?:st|nd|rd|th)?\b", re.I)
+FR_DATE = re.compile(r"\b(\d{1,2})(?:er)? (janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)", re.I)
+ISO_DATE = re.compile(r"\b\d{4}-(\d{2})-(\d{2})\b")
+AMOUNT = re.compile(r"\$ ?(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?) ?(?:dollars?\b|\$)", re.I)
+ACTION = re.compile(
+    r"\b(?:we have|we've|has been|have been) (?:already )?(?:cancell?ed|refunded|processed|issued|unlocked|reset|replaced|reshipped|updated|changed|fixed|opened)\b"
+    r"|(?:nous avons|a été|ont été) (?:déjà )?(?:annulé|remboursé|débloqué|réinitialisé|remplacé|mis à jour|modifié|corrigé|ouvert)",
+    re.I,
+)
+
+
+def dates(text):
+    """(month, day) pairs written in the text, in English, French or ISO form."""
+    found = {(MONTHS[m.lower()], int(d)) for m, d in EN_DATE.findall(text)}
+    found |= {(MONTHS[m.lower()], int(d)) for d, m in FR_DATE.findall(text)}
+    found |= {(int(m), int(d)) for m, d in ISO_DATE.findall(text)}
+    return found
+
+
+def amounts(text):
+    return {normalize(a or b) for a, b in AMOUNT.findall(text)}
 
 
 def normalize(token):
@@ -49,6 +81,16 @@ def problems(item):
     unknown = sorted({normalize(t) for t in NUMBER.findall(draft)} - allowed)
     if unknown:
         found.append("number not in the records or the ticket: " + ", ".join(unknown))
+    source = fact_text(facts) + " " + item.get("subject", "") + " " + item.get("body", "")
+    if dates(draft) - dates(source):
+        wrong = ", ".join(sorted(f"{m:02d}-{d:02d}" for m, d in dates(draft) - dates(source)))
+        found.append("date not in the records or the ticket (month-day): " + wrong)
+    money = [c["amount"] for c in facts.get("charges", [])] + ([facts["order"]["total"]] if facts.get("order") else [])
+    allowed_amounts = {normalize(str(a)) for a in money} | amounts(source)
+    if amounts(draft) - allowed_amounts:
+        found.append("amount not in the records or the ticket: " + ", ".join(sorted(amounts(draft) - allowed_amounts)))
+    if ACTION.search(draft):
+        found.append("says an action was already taken")
     for pattern, label, supported in CLAIMS:
         if pattern.search(draft) and not supported(facts):
             found.append(f"claims '{label}' but the records do not say so")

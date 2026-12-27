@@ -1,6 +1,6 @@
 # 01_intake
 
-Desk 1. A ticket arrives. This desk checks it is complete and notices the language. It does no thinking about the problem.
+Checks that each ticket is complete and tags its language.
 
 ## 1. Task
 Read every ticket in `data/sample_tickets.json`. Keep the ones that are complete. Tag each kept ticket as `EN` or `FR`. List the rejected ones by id.
